@@ -1,5 +1,19 @@
 # แผนพัฒนาเว็บไซต์ ESI — Corporate Website Redesign
 
+### โลโก้พาร์ทเนอร์เลื่อนไปทางขวา (2026-11-12, D61)
+
+**D61:** เจ้าของขอให้ส่วน Brand Partners ในหน้าแรกเลื่อนไปทางขวาช้า ๆ อย่างต่อเนื่องเพื่อโชว์ครบทุกแบรนด์
+จึงขยายจาก 12 แบรนด์ตัวแทนเป็นทั้ง 51 แบรนด์จาก Company Profile ในสองแถว วนแบบไร้รอยต่อ
+คงสี/สัดส่วนเดิม และแสดงรายการนิ่งครบทุกแบรนด์เมื่อเปิด reduced motion
+เจ้าของให้เอาปุ่มหยุด/เล่นออกตามภาพเพิ่มเติมในวันเดียวกัน จึงเหลือเฉพาะลิงก์ “ดูแบรนด์ทั้งหมด”
+เป็นข้อยกเว้นของข้อกำหนดเดิมที่ไม่ใช้ marquee; หน้า Solutions/detail และองค์กรที่ร่วมงานยังใช้รูปแบบเดิม
+
+- [x] ปรับ Home/shared component, ดึงแบรนด์จาก data และซ่อนสำเนาวนซ้ำจาก screen reader
+- [x] typecheck/lint/Prettier/build และ 52 unit tests ผ่าน; audit สะอาด 23 routes × 4 widths (axe WCAG 2 A/AA)
+- [x] Chrome ตรวจ TH/EN ที่ 375/768/1024/1440px: ทั้งสองแถวเลื่อนขวา, ครบ 51 แบรนด์ในแต่ละรอบ, รอยต่อไร้การกระโดด และเปลี่ยน reduced motion ขณะเปิดหน้าได้; ไม่มี overflow/ภาพเสีย/page error; Solutions ยังคงแสดงรายการนิ่งครบ 51 แบรนด์
+- [x] ตรวจซ้ำหลังถอดปุ่มหยุด/เล่น: TH/EN ที่ 375/768/1024/1440px ไม่มีปุ่มใน section, โลโก้ยังเลื่อนขวาครบ 51 แบรนด์และคงลิงก์เดิม; typecheck/lint/52 tests/build ผ่าน และ audit สะอาด 23 routes × 4 widths; อัปเดตภาพจริงแล้ว
+- [x] ภาพจริง `screenshots/brand-marquee/partners-th-1440.png` และ `partners-th-375.png`; unit tests ใช้ temporary directory ใน workspace เพื่อเลี่ยงความต่างตัวพิมพ์ชื่อ sandbox path บน Windows; ยังไม่ commit/push/deploy
+
 ### เปลี่ยน URL Admin (2026-11-11, D60)
 
 เจ้าของขอเปลี่ยนทางเข้าจาก `/admin` เป็น `/admin-portal-update/` ตามลูกค้า

@@ -383,8 +383,11 @@ replace external-link arrows; TH/EN labels describe image enlargement. Brand Par
 without table rules, cell borders or visible brand-name captions (owner update 2026-10-21,
 D39). Use a centred wrapping logo row, 2 / 3 / 6 across, with generous horizontal/vertical
 spacing. Each image retains its brand name as accessible alt text. Each logo/gallery item reveals independently so long lists still appear
-on small phone viewports. Home shows 12 brands; overview all 51; details only the slide's
-brands. This owner-supplied content/layout update supersedes the former six-card counts
+on small phone viewports. Home shows all 51 brands in two slow rightward looping rows
+(D61, 2026-11-12), with seamless duplicate groups hidden from assistive technology and the
+original static wrapping layout under reduced motion. The owner explicitly removed the
+pause/play button; keep only the existing View all brands link. The overview
+shows all 51 in the static layout; details only the slide's brands. This owner-supplied content/layout update supersedes the former six-card counts
 and photographic slanted-mask requirement for solution product images/diagrams.
 
 Every inner page = `<Seo>` + `<PageHero>` + sections + (CTA band + footer from the layout).
@@ -497,7 +500,8 @@ export const stagger = (delay = .08) => ({ hidden: {}, show: { transition: { sta
   Everything below the fold reveals on scroll as before.
 - Hover transitions 200–250ms ease-out; hero zoom 20s; navbar 250ms; timeline line 900ms.
 - Animate only `transform` and `opacity` (no layout-shifting properties). No spring/bounce, no
-  parallax, no scroll-jacking, no marquee. The brand feeling is "precise", not "playful".
+  parallax or scroll-jacking. The owner-approved Home Brand Partners marquee (D61) is the sole
+  looping-row exception: slow, linear rightward movement without a pause/play button, and a static reduced-motion layout.
 - `useReducedMotion()` → transforms disabled, opacity-only fades; hero zoom and node pulse off.
 - Route change: scroll to top instantly (`<ScrollToTop>`) + a 180ms fade of `<main>` keyed by
   pathname (`RootLayout`), so every navigation feels the same. No exit animation — the new

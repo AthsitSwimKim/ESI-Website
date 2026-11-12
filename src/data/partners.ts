@@ -1,3 +1,5 @@
+import { brandPartners } from './profileAssets'
+
 /** Representative brands from each profile solution with a branding-family list. */
 export const featuredBrandIds = [
   'industronic',
@@ -12,4 +14,10 @@ export const featuredBrandIds = [
   'genetec',
   'motorola',
   'kenwood',
+]
+
+/** Keep familiar Home brands first, then include every remaining profile brand. */
+export const homeBrandIds = [
+  ...featuredBrandIds,
+  ...brandPartners.filter((brand) => !featuredBrandIds.includes(brand.id)).map((brand) => brand.id),
 ]

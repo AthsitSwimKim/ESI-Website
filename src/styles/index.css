@@ -132,3 +132,45 @@
 .esi-node-pulse {
   animation: esi-node-pulse 5s ease-in-out infinite;
 }
+
+/* Home partners: equal-width groups loop right at a slow, constant speed. */
+.esi-brand-marquee {
+  --brand-width: clamp(8rem, 12vw, 10rem);
+  --brand-gap: clamp(2rem, 4vw, 3rem);
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 1.5rem,
+    #000 calc(100% - 1.5rem),
+    transparent
+  );
+}
+
+.esi-brand-group {
+  gap: var(--brand-gap);
+  padding-inline-end: var(--brand-gap);
+}
+
+.esi-brand-logo {
+  width: var(--brand-width);
+}
+
+.esi-brand-track {
+  animation: esi-brand-slide-right calc(var(--brand-count) * 9s) linear infinite;
+}
+
+@keyframes esi-brand-slide-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esi-brand-track {
+    animation: none;
+  }
+}

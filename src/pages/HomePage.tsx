@@ -10,7 +10,7 @@ import { TrustEvidence } from '@/components/sections/shared/TrustEvidence'
 import { BrandPartners } from '@/components/sections/shared/BrandPartners'
 import { Seo } from '@/components/ui/Seo'
 import { seo } from '@/data/seo'
-import { featuredBrandIds } from '@/data/partners'
+import { homeBrandIds } from '@/data/partners'
 import { useT } from '@/i18n'
 
 /** Home: Hero → Solutions → About → Evidence → Industries → Projects → Brands → Organizations → Why ESI → Process → CTA → Footer. */
@@ -25,7 +25,7 @@ export function HomePage() {
       <TrustEvidence />
       <IndustriesSection />
       <FeaturedProjectsSection />
-      <BrandPartners ids={featuredBrandIds} overviewLink />
+      <BrandPartners ids={homeBrandIds} overviewLink marquee />
       <OrganizationsSection />
       <WhyEsiSection />
       <ProcessSection />

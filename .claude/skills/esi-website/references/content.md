@@ -101,8 +101,10 @@ slide 11. These source images are not presented as new ESI project evidence.
 
 Brand Partners: 51 distinct logos from the profile, deduplicated across solutions and shown
 in their original colours. Source filenames/slides/dimensions are in `profileAssets.ts`.
-Home displays 12 representative brands, Solutions displays all, and detail pages display
-their slide's branding-family list. Video Wall has no brand list in the deck, so none is added.
+Home displays all 51 brands in two slow, continuous rightward rows (D61, 2026-11-12),
+starting with the former 12 representative brands. Solutions displays all in a static wrapping
+layout, and detail pages display their slide's branding-family list. Video Wall has no brand
+list in the deck, so none is added.
 
 Historical project categories remain intact. Only four existing categories map directly to
 current solutions (network, communication, CCTV, access-control); PA/GA, Radio and Video Wall
