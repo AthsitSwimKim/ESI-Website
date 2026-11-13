@@ -1,5 +1,6 @@
 import { ContactInfo } from '@/components/sections/shared/ContactInfo'
 import { MapEmbed } from '@/components/sections/shared/MapEmbed'
+import { ServiceTicketBanner } from '@/components/sections/shared/ServiceTicketBanner'
 import { Container } from '@/components/ui/Container'
 import { PageHero } from '@/components/ui/PageHero'
 import { Reveal } from '@/components/ui/Reveal'
@@ -9,7 +10,7 @@ import { pageTitle } from '@/data/seo'
 import { useT } from '@/i18n'
 
 /**
- * /contact (spec §34–36, design-spec §5): contact card + Google Maps embed.
+ * /contact (spec §34–36, design-spec §5): Service Ticket banner, contact card and map.
  * No contact form and no CTA band — the CTA band would just repeat this page (RootLayout
  * hides it via the route's `handle.hideCta`).
  */
@@ -28,13 +29,18 @@ export function ContactPage() {
       />
 
       <section aria-label={t('nav.contact')} className="py-14 md:py-20">
-        <Container className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-          <Reveal immediate>
-            <ContactInfo />
+        <Container className="space-y-8 md:space-y-12">
+          <Reveal immediate delay={0.3}>
+            <ServiceTicketBanner />
           </Reveal>
-          <Reveal immediate delay={0.1}>
-            <MapEmbed />
-          </Reveal>
+          <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+            <Reveal>
+              <ContactInfo />
+            </Reveal>
+            <Reveal delay={0.1}>
+              <MapEmbed />
+            </Reveal>
+          </div>
         </Container>
       </section>
     </>

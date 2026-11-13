@@ -16,6 +16,11 @@
   --color-esi-muted: #5b6577;
   --color-esi-border: #dce4ef;
 
+  /* Service Ticket impact indicators — owner-requested semantic colours (2026-11-13). */
+  --color-esi-impact-low: #15803d;
+  --color-esi-impact-medium: #facc15;
+  --color-esi-impact-high: #b91c1c;
+
   /* Typography */
   --font-display: 'Kanit', 'Inter', system-ui, sans-serif;
   --font-sans: 'Inter', 'Noto Sans Thai', system-ui, sans-serif;

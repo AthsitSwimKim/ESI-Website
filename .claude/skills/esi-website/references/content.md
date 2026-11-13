@@ -57,7 +57,48 @@ Thai `description.th` in `company.ts` is ESI's own About text from the old site 
 > expertise and deep industry experience, we design, build, and support systems that keep your
 > operations connected, secure, and performing at their best.
 
+Contact banner (owner supplied, 2026-11-12, D62): the original ESI Service Ticket PNG
+appears between the Contact Hero and contact/map content. Owner update D63 adds the
+localized Report an issue button in the empty oval (below the image on phones). The owner
+has no Service Ticket URL yet, so `serviceTicketBanner.url` stays empty. The placeholder
+button responds visually to hover/press without navigating or submitting (D63 follow-up).
+The artwork's Thai copy remains unchanged in both languages; descriptive TH/EN alt text and
+the original dimensions are in `src/data/contact.ts`.
+
 ## 2. Navigation (`src/data/navigation.ts`) ✅
+
+✏️ Service Ticket form preview (D64): the owner requested the Dev form first. New draft
+TH/EN labels and explanatory copy are under `serviceTicket` in the dictionaries; the
+field list is in `src/data/serviceTicket.ts`. System options derive from existing services.
+The page offers local review/edit only, without a submitted-ticket claim, reference number
+or response-time promise. Contact details remain the existing company data.
+
+D65 adds optional local image selection and preview, including the read-only review.
+Attachment labels/errors are in both dictionaries and limits are in the ticket data file.
+The preview continues to make no upload, email or storage claim.
+
+D67 Admin Ticket product UI supersedes the D66 scaffold. Labels/status options are in
+`adminTickets` in both dictionaries and `src/data/adminServiceTickets.ts`. Reuse public-form
+contact, system and impact labels. Counts and rows share one collection; its current default
+is empty and read-only. Use normal empty/no-results/loading/error/not-found copy without
+scaffold notices. Never invent ticket/customer/staff/history records. Details, images, notes
+and activity render only from a supplied record; writes require an authorized data provider.
+
+D68 (2026-11-13): Admin list adds a green/yellow/red impact legend below the status cards.
+Reuse `ticketImpactOptions` and its existing translations: question about system use (green),
+partially working (yellow), system unavailable (red). The legend title is
+`adminTickets.impactLevels`; it adds no new severity choices. D69 adds each impact's total
+from the full workspace collection, with `adminTickets.records` as the unit. Empty ready
+collections show zero; loading/error show an em dash. Filtering/pagination do not change
+these overview totals, matching the status summaries.
+
+✏️ D70 adds clearly labelled Dev-only example copy in `src/data/adminTicketExample.ts` for
+reviewing the detail view, with the `EXAMPLE-001` reference and example contact/company/
+engineer/history. The sample email uses reserved `example.test`; no real phone is invented.
+Example images reuse the existing owner-supplied CCTV Company Profile illustrations and
+are captioned as examples. This data is never added to the live collection or production
+bundle. All labels/actions/notices use both dictionaries; ordinary detail copy also gains
+section-navigation, image-count and read-only site labels.
 
 Main (`mainNav`): Home `/` · About `/about` · Solutions `/solutions` (children = the six solutions) ·
 Industries `/industries` · Projects `/projects` · Contact `/contact`.

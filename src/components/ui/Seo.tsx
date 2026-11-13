@@ -9,13 +9,21 @@ interface SeoProps {
   path: string
   image?: string
   type?: 'website' | 'article'
+  noIndex?: boolean
 }
 
 /**
  * Per-page metadata. React 19 hoists <title>, <meta> and <link> rendered anywhere in the tree
  * into <head>, so no Helmet is needed (architecture.md §6). Render it first in every page.
  */
-export function Seo({ title, description, path, image = seo.ogImage, type = 'website' }: SeoProps) {
+export function Seo({
+  title,
+  description,
+  path,
+  image = seo.ogImage,
+  type = 'website',
+  noIndex = false,
+}: SeoProps) {
   const { l } = useT()
   const url = company.siteUrl + (path === '/' ? '' : path)
   const resolvedDescription = description || l(seo.siteDescription)
@@ -23,6 +31,7 @@ export function Seo({ title, description, path, image = seo.ogImage, type = 'web
     <>
       <title>{title}</title>
       <meta name="description" content={resolvedDescription} />
+      {noIndex && <meta name="robots" content="noindex, nofollow" />}
       <link rel="canonical" href={url} />
       <meta property="og:type" content={type} />
       <meta property="og:site_name" content={company.shortName} />

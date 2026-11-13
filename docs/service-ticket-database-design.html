@@ -1,0 +1,1823 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>แบบร่าง Database Service Ticket | ESI</title>
+    <style>
+      :root {
+        --blue: #123b72;
+        --navy: #061d38;
+        --secondary: #1d65b7;
+        --light: #f5f8fc;
+        --muted: #5b6577;
+        --border: #dce4ef;
+        --text: #172033;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 95px;
+      }
+      body {
+        margin: 0;
+        background: var(--light);
+        color: var(--text);
+        font:
+          15px/1.8 Inter,
+          'Noto Sans Thai',
+          Tahoma,
+          Arial,
+          sans-serif;
+      }
+      a {
+        color: var(--blue);
+        text-underline-offset: 3px;
+      }
+      button,
+      summary {
+        cursor: pointer;
+      }
+      header {
+        background: white;
+        border-top: 3px solid var(--blue);
+        border-bottom: 1px solid var(--border);
+      }
+      .top {
+        max-width: 1180px;
+        margin: auto;
+        padding: 20px 28px;
+        display: flex;
+        gap: 22px;
+        align-items: center;
+      }
+      .logo {
+        font-size: 34px;
+        font-style: italic;
+        font-weight: 800;
+        color: var(--blue);
+        letter-spacing: -1px;
+      }
+      .top span:last-child {
+        border-left: 1px solid var(--border);
+        padding-left: 22px;
+        color: var(--muted);
+      }
+      main {
+        max-width: 1180px;
+        margin: auto;
+        padding: 35px 28px 80px;
+      }
+      h1,
+      h2,
+      h3 {
+        color: var(--blue);
+        line-height: 1.4;
+      }
+      h1 {
+        font-size: clamp(27px, 4vw, 40px);
+        margin: 0 0 14px;
+        font-weight: 800;
+        font-style: italic;
+      }
+      h2 {
+        font-size: 23px;
+        margin: 44px 0 20px;
+        border-top: 1px solid var(--border);
+        padding-top: 28px;
+      }
+      h3 {
+        font-size: 18px;
+        margin: 28px 0 12px;
+      }
+      p {
+        margin: 13px 0;
+      }
+      .eyebrow {
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .lead {
+        max-width: 78ch;
+        color: var(--muted);
+      }
+      .overview {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 26px 0;
+      }
+      .metric {
+        background: white;
+        border: 1px solid var(--border);
+        padding: 18px 20px;
+        border-radius: 4px;
+      }
+      .metric strong {
+        display: block;
+        color: var(--navy);
+        font-size: 22px;
+      }
+      .metric span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .page-nav {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        background: var(--light);
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .page-nav a,
+      .outline,
+      .download {
+        display: inline-flex;
+        min-height: 42px;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: white;
+        padding: 8px 13px;
+        color: var(--blue);
+        font: inherit;
+        font-size: 13px;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .page-nav a:hover,
+      .outline:hover {
+        border-color: var(--blue);
+      }
+      .download {
+        border-color: var(--blue);
+        margin-top: 10px;
+      }
+      .table-scroll {
+        overflow-x: auto;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        margin: 17px 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        min-width: 560px;
+        font-size: 14px;
+      }
+      th {
+        background: var(--light);
+        color: var(--navy);
+        font-weight: 600;
+      }
+      td,
+      th {
+        vertical-align: top;
+        border-bottom: 1px solid var(--border);
+        padding: 12px 15px;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      code {
+        font:
+          13px/1.7 Consolas,
+          Menlo,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      td code {
+        color: var(--blue);
+        background: var(--light);
+        padding: 2px 4px;
+        border-radius: 3px;
+      }
+      li {
+        margin: 8px 0;
+      }
+      ul,
+      ol {
+        padding-left: 25px;
+      }
+      .db-table {
+        margin: 13px 0;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        scroll-margin-top: 90px;
+      }
+      .db-table > summary {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 18px 20px;
+        list-style: none;
+      }
+      .db-table > summary::after {
+        content: '+';
+        font-size: 23px;
+        color: var(--blue);
+        margin-left: auto;
+      }
+      .db-table[open] > summary::after {
+        content: '−';
+      }
+      .db-table > summary::-webkit-details-marker {
+        display: none;
+      }
+      .table-number {
+        color: var(--blue);
+        font-size: 22px;
+        font-weight: 600;
+      }
+      .summary-description {
+        display: block;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .db-table summary code {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--blue);
+      }
+      .detail-body {
+        padding: 0 20px 20px;
+      }
+      .caption {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .diagram-scroll {
+        overflow: auto;
+        background: var(--light);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+      }
+      .diagram-scroll svg {
+        display: block;
+        width: 100%;
+        min-width: 960px;
+        font-size: 14px;
+        font-family: Inter, Tahoma, Arial, sans-serif;
+      }
+      .node-name {
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .table-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 15px 0;
+      }
+      .table-links a {
+        border: 1px solid var(--border);
+        padding: 5px 9px;
+        border-radius: 4px;
+        background: white;
+        font:
+          12px/1.7 Consolas,
+          monospace;
+        text-decoration: none;
+      }
+      .table-links a:hover {
+        border-color: var(--blue);
+      }
+      pre {
+        overflow: auto;
+        background: var(--navy);
+        color: white;
+        padding: 18px;
+        border-radius: 4px;
+        font:
+          12px/1.7 Consolas,
+          monospace;
+      }
+      .mermaid-source summary {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      :focus-visible {
+        outline: 3px solid var(--secondary);
+        outline-offset: 3px;
+      }
+      .footer {
+        border-top: 1px solid var(--border);
+        margin-top: 40px;
+        padding-top: 20px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      @media (max-width: 600px) {
+        .top {
+          padding: 16px 18px;
+          gap: 15px;
+        }
+        .top span:last-child {
+          font-size: 12px;
+          padding-left: 15px;
+        }
+        main {
+          padding: 25px 18px 50px;
+        }
+        .overview {
+          gap: 8px;
+        }
+        .metric {
+          padding: 13px 10px;
+        }
+        .metric strong {
+          font-size: 18px;
+        }
+        .metric span {
+          font-size: 11px;
+        }
+        .page-nav {
+          gap: 6px;
+        }
+        .page-nav a {
+          font-size: 12px;
+          padding: 7px 9px;
+        }
+        .db-table summary {
+          padding: 15px 13px;
+        }
+        .db-table summary code {
+          font-size: 12px;
+        }
+        .detail-body {
+          padding: 0 12px 16px;
+        }
+        h2 {
+          font-size: 21px;
+        }
+        .table-scroll table {
+          font-size: 13px;
+        }
+        body {
+          font-size: 14px;
+        }
+        .summary-description {
+          font-size: 13px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      @media print {
+        .page-nav,
+        .outline,
+        .download {
+          display: none;
+        }
+        body,
+        main {
+          background: white;
+        }
+        main {
+          padding: 0;
+        }
+        .diagram-scroll svg {
+          min-width: 0;
+        }
+        .db-table {
+          break-inside: avoid;
+        }
+        a {
+          color: inherit;
+        }
+      }
+      body {
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <img
+          src="/src/assets/logo/esi-logo.png"
+          alt="ESI"
+          width="128"
+          height="44"
+          style="width: 128px; height: auto"
+        /><span>Engineering System Integration<br />แบบร่างระบบ Service Ticket</span>
+      </div>
+    </header>
+    <main>
+      <p class="eyebrow">D71 · 13 พฤศจิกายน 2026 · เสนอเพื่อตรวจแบบ</p>
+      <h1>Database Service Ticket</h1>
+      <p class="lead">
+        โครงสร้างข้อมูลสำหรับรับเรื่อง ดูรูป ตอบลูกค้า และติดตามงานของทีม ESI โดยใช้บัญชี Admin เดิม
+      </p>
+      <div class="overview">
+        <div class="metric">
+          <strong>7 ตารางใหม่</strong><span>แยกเรื่อง ข้อความ รูป และสิทธิ์</span>
+        </div>
+        <div class="metric"><strong>Admin เดิม</strong><span>อ้าง admin_users</span></div>
+        <div class="metric">
+          <strong>ยังไม่สร้าง DB</strong><span>ไม่มีการเชื่อมต่อหรือรัน SQL</span>
+        </div>
+      </div>
+      <nav class="page-nav" aria-label="ส่วนต่าง ๆ ของแบบ Database">
+        <a href="#section-1">ภาพรวม</a><a href="#section-2">แผนผัง</a><a href="#section-4">Field</a
+        ><a href="#section-6">ลูกค้าตอบกลับ</a><a href="#section-11">จุดที่ต้องตกลง</a>
+      </nav>
+      <p><strong>D71 · 13 พฤศจิกายน 2026 · สำหรับตรวจแบบเท่านั้น</strong></p>
+      <p>
+        เอกสารนี้เป็นข้อเสนอ ยังไม่อนุมัติให้ติดตั้ง: ไม่ได้เชื่อมต่อ Database, ไม่ได้สร้างตาราง,
+        ไม่รัน SQL และไม่มี migration ที่นำไปรันได้ในงานรอบนี้
+      </p>
+      <h2 id="section-1" tabindex="-1">1. ภาพรวมที่เสนอ</h2>
+      <p>
+        เพิ่ม <strong>7 ตาราง</strong> และใช้ <code>admin_users</code> เดิม รองรับฟอร์มแจ้งปัญหา
+        หน้ารายการ/รายละเอียด, รูปภาพ, การตอบลูกค้า, บันทึกภายใน, ประวัติ และการแจ้งเตือนอีเมล
+      </p>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="ตารางข้อมูลในแบบร่าง">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">ตาราง</th>
+              <th scope="col">เก็บอะไร</th>
+              <th scope="col">ความสัมพันธ์หลัก</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>service_tickets</code></td>
+              <td>เรื่องที่แจ้ง + ผู้ติดต่อ ณ วันที่แจ้ง + ระบบ/ผลกระทบ/สถานะ/ผู้รับผิดชอบ</td>
+              <td>1 Ticket มีหลายข้อความ/รูป/เหตุการณ์</td>
+            </tr>
+            <tr>
+              <td><code>ticket_messages</code></td>
+              <td>ข้อความลูกค้า คำตอบทีม ESI และบันทึกภายใน โดยแยกชนิดชัดเจน</td>
+              <td>หลายข้อความอยู่ใน Ticket เดียว</td>
+            </tr>
+            <tr>
+              <td><code>ticket_attachments</code></td>
+              <td>ข้อมูลไฟล์รูปและตำแหน่งในพื้นที่ส่วนตัว</td>
+              <td>รูปของการเปิดเรื่อง หรือของข้อความหนึ่ง</td>
+            </tr>
+            <tr>
+              <td><code>ticket_events</code></td>
+              <td>ประวัติคำสั่งและการเปลี่ยนแปลง สำหรับทีมงาน</td>
+              <td>ผูก Ticket, ผู้ทำ และข้อความที่เกี่ยวข้อง</td>
+            </tr>
+            <tr>
+              <td><code>ticket_access_tokens</code></td>
+              <td>Hash ของลิงก์เข้า Ticket ที่ส่งอีเมล ใช้ครั้งเดียว</td>
+              <td>ผูก Ticket และรอบการส่งอีเมล</td>
+            </tr>
+            <tr>
+              <td><code>ticket_customer_sessions</code></td>
+              <td>Session ลูกค้าที่เข้าได้เฉพาะ Ticket นั้น</td>
+              <td>เกิดหลังแลกลิงก์สำเร็จ</td>
+            </tr>
+            <tr>
+              <td><code>ticket_notification_outbox</code></td>
+              <td>คิวอีเมล สถานะส่ง การลองใหม่ และการกันงานซ้ำ</td>
+              <td>ผูกเหตุการณ์ของ Ticket</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        ไม่เพิ่มบัญชีลูกค้า/password, CRM, SLA, หลายผู้รับผิดชอบ
+        หรือระบบรับอีเมลตอบกลับอัตโนมัติในรุ่นแรก ข้อเสนอคือ
+        <strong>ลูกค้ากดลิงก์ในอีเมล แล้วตอบบนหน้า Ticket</strong> อีเมลเป็นช่องแจ้งเตือน
+      </p>
+      <h2 id="section-2" tabindex="-1">2. แผนผังความสัมพันธ์</h2>
+      <div
+        class="diagram-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="แผนผังตาราง เลื่อนซ้ายขวาได้"
+      >
+        <svg viewBox="0 0 1120 590" role="img" aria-labelledby="graph-title graph-desc">
+          <title id="graph-title">ความสัมพันธ์หลักของ Database Service Ticket</title>
+          <desc id="graph-desc">
+            ใช้ admin_users เดิม ร่วมกับ Ticket ข้อความ รูป ประวัติ คิวอีเมล ลิงก์เข้าเรื่อง และ
+            session ลูกค้า ดู FK ครบในส่วน 5
+          </desc>
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0 0 L8 4 L0 8" fill="none" stroke="#1d65b7" />
+            </marker>
+          </defs>
+          <g fill="none" stroke="#1d65b7" stroke-width="1.5" marker-end="url(#arrow)">
+            <path d="M175 120V160H470V190" />
+            <path d="M420 260H310" />
+            <path d="M175 330V440" />
+            <path d="M560 340V440" />
+            <path d="M700 495H810" />
+            <path d="M945 440V330" />
+            <path d="M945 220V120" />
+            <path d="M700 260H810" />
+            <path d="M420 310H360V390H175V440" />
+            <path d="M700 310H755V390H1010V440" />
+            <path d="M650 190V160H945V120" />
+          </g>
+          <g>
+            <rect x="40" y="30" width="270" height="90" rx="4" fill="white" stroke="#dce4ef" />
+            <text x="56" y="58" fill="#123b72" class="node-name">admin_users</text>
+            <text x="56" y="84" fill="#172033">บัญชี Admin เดิม</text>
+            <text x="56" y="107" fill="#5b6577">ผู้รับผิดชอบ / เจ้าหน้าที่</text>
+          </g>
+          <g>
+            <rect x="420" y="190" width="280" height="150" rx="4" fill="#123b72" stroke="#dce4ef" />
+            <text x="436" y="218" fill="white" class="node-name">service_tickets</text>
+            <text x="436" y="244" fill="white">ข้อมูลหลักของ Ticket</text>
+            <text x="436" y="267" fill="white">ผู้ติดต่อ · ระบบ · ผลกระทบ</text>
+            <text x="436" y="294" fill="white">สถานะ · ผู้รับผิดชอบ</text>
+          </g>
+          <g>
+            <rect x="40" y="220" width="270" height="110" rx="4" fill="white" stroke="#dce4ef" />
+            <text x="56" y="248" fill="#123b72" class="node-name">ticket_messages</text>
+            <text x="56" y="274" fill="#172033">บทสนทนา / บันทึกภายใน</text>
+            <text x="56" y="297" fill="#5b6577">แยกชนิดข้อความและสิทธิ์</text>
+          </g>
+          <g>
+            <rect x="40" y="440" width="270" height="110" rx="4" fill="white" stroke="#dce4ef" />
+            <text x="56" y="468" fill="#123b72" class="node-name">ticket_attachments</text>
+            <text x="56" y="494" fill="#172033">รูปแนบส่วนตัว</text>
+            <text x="56" y="517" fill="#5b6577">รูปเปิดเรื่อง / รูปของข้อความ</text>
+          </g>
+          <g>
+            <rect x="420" y="440" width="280" height="110" rx="4" fill="white" stroke="#dce4ef" />
+            <text x="436" y="468" fill="#123b72" class="node-name">ticket_events</text>
+            <text x="436" y="494" fill="#172033">ประวัติคำสั่งและการเปลี่ยนแปลง</text>
+            <text x="436" y="517" fill="#5b6577">สำหรับทีมงาน</text>
+          </g>
+          <g>
+            <rect x="810" y="440" width="270" height="110" rx="4" fill="white" stroke="#dce4ef" />
+            <text x="826" y="468" fill="#123b72" class="node-name">ticket_notification_outbox</text>
+            <text x="826" y="494" fill="#172033">คิวแจ้งเตือนอีเมล</text>
+            <text x="826" y="517" fill="#5b6577">กันซ้ำ / retry / lease</text>
+          </g>
+          <g>
+            <rect x="810" y="220" width="270" height="110" rx="4" fill="white" stroke="#dce4ef" />
+            <text x="826" y="248" fill="#123b72" class="node-name">ticket_access_tokens</text>
+            <text x="826" y="274" fill="#172033">ลิงก์เข้า Ticket ใช้ครั้งเดียว</text>
+            <text x="826" y="297" fill="#5b6577">เก็บ hash ไม่เก็บลิงก์ลับ</text>
+          </g>
+          <g>
+            <rect x="810" y="30" width="270" height="90" rx="4" fill="white" stroke="#dce4ef" />
+            <text x="826" y="58" fill="#123b72" class="node-name">ticket_customer_sessions</text>
+            <text x="826" y="84" fill="#172033">Session ลูกค้าเฉพาะ Ticket</text>
+            <text x="826" y="107" fill="#5b6577">แยกจาก Admin session</text>
+          </g>
+        </svg>
+      </div>
+      <p class="caption">
+        ความสัมพันธ์หลัก · FK ผู้เขียนและ composite ownership ดูรายละเอียดในส่วน 5 ·
+        จอแคบเลื่อนแผนผังซ้าย–ขวาได้
+      </p>
+      <nav class="table-links" aria-label="เลือกดู Field ของตาราง">
+        <a href="#table-service_tickets" data-table="service_tickets">service_tickets</a
+        ><a href="#table-ticket_messages" data-table="ticket_messages">ticket_messages</a
+        ><a href="#table-ticket_attachments" data-table="ticket_attachments">ticket_attachments</a
+        ><a href="#table-ticket_events" data-table="ticket_events">ticket_events</a
+        ><a href="#table-ticket_notification_outbox" data-table="ticket_notification_outbox"
+          >ticket_notification_outbox</a
+        ><a href="#table-ticket_access_tokens" data-table="ticket_access_tokens"
+          >ticket_access_tokens</a
+        ><a href="#table-ticket_customer_sessions" data-table="ticket_customer_sessions"
+          >ticket_customer_sessions</a
+        >
+      </nav>
+      <details class="mermaid-source">
+        <summary>ดู Mermaid ERD แบบข้อความ</summary>
+        <pre>
+erDiagram
+  admin_users o|--o{ service_tickets : assigned_to
+  admin_users o|--o{ ticket_messages : staff_author
+  admin_users o|--o{ ticket_events : staff_actor
+  service_tickets ||--o{ ticket_messages : contains
+  service_tickets ||--o{ ticket_attachments : owns
+  ticket_messages o|--o{ ticket_attachments : attaches
+  service_tickets ||--|{ ticket_events : records
+  ticket_messages o|--o{ ticket_events : references
+  service_tickets ||--o{ ticket_notification_outbox : queues
+  ticket_events ||--o{ ticket_notification_outbox : triggers
+  ticket_messages o|--o{ ticket_notification_outbox : public_source
+  service_tickets ||--o{ ticket_access_tokens : scopes
+  ticket_notification_outbox ||--o{ ticket_access_tokens : issues_per_attempt
+  service_tickets ||--o{ ticket_customer_sessions : authorizes
+  ticket_access_tokens ||--o| ticket_customer_sessions : redeemed_for</pre>
+      </details>
+      <p>
+        เส้นทาง FK ไม่เป็นวง: Ticket → ข้อความ/ประวัติ → outbox → access token → customer session
+        ส่วนไฟล์อ้าง Ticket และข้อความ ใช้ composite FK เพิ่มเพื่อกันอ้างข้อความข้าม Ticket
+      </p>
+      <h2 id="section-3" tabindex="-1">3. สถานะ ระดับผลกระทบ และเลข Ticket</h2>
+      <h3>สถานะการทำงาน</h3>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="ตารางข้อมูลในแบบร่าง">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">ค่าใน Database</th>
+              <th scope="col">แสดงในหน้าจอ</th>
+              <th scope="col">แนวทางเปลี่ยนสถานะที่เสนอ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>new</code></td>
+              <td>รอรับเรื่อง</td>
+              <td>เจ้าหน้าที่รับงาน → <code>in_progress</code></td>
+            </tr>
+            <tr>
+              <td><code>in_progress</code></td>
+              <td>กำลังดำเนินการ</td>
+              <td>ขอข้อมูลลูกค้า → <code>waiting_customer</code>; สรุปผล → <code>closed</code></td>
+            </tr>
+            <tr>
+              <td><code>waiting_customer</code></td>
+              <td>รอลูกค้าตอบกลับ</td>
+              <td>ลูกค้าตอบผ่านหน้า Ticket → <code>in_progress</code> อัตโนมัติ</td>
+            </tr>
+            <tr>
+              <td><code>closed</code></td>
+              <td>ปิดเรื่องแล้ว</td>
+              <td>ลูกค้าอ่านได้; เจ้าหน้าที่เปิดกลับพร้อมเหตุผล → <code>in_progress</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        ข้อเสนอเพิ่มเติม: ปิดจาก <code>new</code>/<code>waiting_customer</code>
+        ได้เมื่อทีมงานระบุผล/เหตุผลและมีข้อความสรุปที่ลูกค้าเห็น
+        ไม่ปิดอัตโนมัติเมื่อรอนานจนกว่าจะตกลงนโยบาย ลูกค้าตอบขณะ <code>new</code> จะยังเป็น
+        <code>new</code> เรื่องปิดแล้วไม่รับข้อความใหม่ในรุ่นแรก; หากต้องเปิดกลับให้ทีมงานดำเนินการ
+      </p>
+      <h3>ระดับผลกระทบ</h3>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="ตารางข้อมูลในแบบร่าง">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">ค่าใน Database</th>
+              <th scope="col">สีใน UI</th>
+              <th scope="col">ความหมายเดิมจากฟอร์ม</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>question</code></td>
+              <td>เขียว</td>
+              <td>สอบถามวิธีใช้งานระบบ</td>
+            </tr>
+            <tr>
+              <td><code>partial</code></td>
+              <td>เหลือง</td>
+              <td>ใช้งานได้บางส่วน</td>
+            </tr>
+            <tr>
+              <td><code>unavailable</code></td>
+              <td>แดง</td>
+              <td>ระบบไม่สามารถใช้งานได้</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        เก็บโค้ด ไม่เก็บชื่อสี/ข้อความแปล และไม่ตีความเป็น SLA หรือระยะเวลารับประกันตอบกลับ
+        การ์ดสรุปนับจาก <code>service_tickets</code> ชุดที่ผู้ใช้มีสิทธิ์อ่าน
+        <strong>รวมเรื่องปิดแล้ว</strong> และไม่เปลี่ยนตาม ตัวกรอง/หน้าเดียวกับหน้ารายการ ไม่ join
+        รูปหรือข้อความก่อน COUNT เพราะอาจนับ Ticket ซ้ำ
+      </p>
+      <h3>เลขอ้างอิง</h3>
+      <p>
+        เสนอรูปแบบ <code>ST-2026-000123</code> โดยเก็บ <code>ticket_year</code> และใช้
+        <code>id</code> แบบ AUTO_INCREMENT API จัดรูปเลขอ้างอิง ไม่ต้องมีตาราง counter
+        หรือคอลัมน์เลขซ้ำ:
+      </p>
+      <ul>
+        <li>
+          <code>ticket_year</code> เป็น ค.ศ. ตาม Asia/Bangkok ณ ตอนเปิดเรื่อง และห้ามแก้ย้อนหลัง
+          เช่นเดียวกับ <code>id</code>
+        </li>
+        <li>
+          เลขลำดับเป็น ID รวมทั้งระบบ <strong>ไม่รีเซ็ตทุกปี</strong> เติมศูนย์ขั้นต่ำ 6
+          หลักและไม่ตัดเลขที่ยาวกว่า
+        </li>
+        <li>ยอมรับเลขข้ามจาก transaction ที่ล้มเหลว ไม่ใช้ <code>MAX(id)+1</code></li>
+        <li>
+          ค้นด้วยเลขเต็มให้แยก year/id แล้วตรวจทั้งสองค่า ส่ง BIGINT ไป React เป็น string เสมอ
+        </li>
+        <li>เลขอ้างอิงช่วยค้นหาเท่านั้น ไม่ใช่รหัสลับสำหรับอ่านข้อมูล</li>
+      </ul>
+      <p>
+        ถ้าต้องการรีเซ็ตลำดับทุกปี ต้องเปลี่ยนแบบโดยเพิ่มตาราง sequence ต่อปีและ row lock ก่อน
+        implementation
+      </p>
+      <h2 id="section-4" tabindex="-1">4. รายละเอียด Field</h2>
+      <button id="expand-fields" class="outline" type="button" aria-expanded="false">
+        ขยาย Field ทุกตาราง
+      </button>
+      <p>
+        สัญลักษณ์: <strong>PK</strong> คีย์หลัก · <strong>FK</strong> อ้างตารางอื่น ·
+        <strong>UQ</strong> ไม่ซ้ำ · <strong>NULL</strong> ว่างได้ ID ใหม่ใช้
+        <code>BIGINT UNSIGNED</code>; FK เจ้าหน้าที่ใช้ <code>INT UNSIGNED</code> ให้ตรง
+        <code>admin_users.id</code> เดิม เวลาใช้ <code>DATETIME</code> ที่ PHP ส่งเป็น UTC
+        และแสดงผลด้วย Asia/Bangkok
+      </p>
+      <details class="db-table" id="table-service_tickets">
+        <summary>
+          <span class="table-number">1</span
+          ><span
+            ><code>service_tickets</code
+            ><span class="summary-description">ข้อมูลหลักของเรื่อง</span></span
+          >
+        </summary>
+        <div class="detail-body">
+          <div class="table-scroll" role="region" tabindex="0" aria-label="ตารางข้อมูลในแบบร่าง">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col">ชนิดที่เสนอ</th>
+                  <th scope="col">กติกา/หน้าที่</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>PK, AUTO_INCREMENT</td>
+                </tr>
+                <tr>
+                  <td><code>ticket_year</code></td>
+                  <td>SMALLINT UNSIGNED</td>
+                  <td>ค.ศ. ไทยตอนเปิดเรื่อง; immutable</td>
+                </tr>
+                <tr>
+                  <td><code>contact_name</code></td>
+                  <td>VARCHAR(120)</td>
+                  <td>ชื่อผู้แจ้ง snapshot ตามฟอร์ม</td>
+                </tr>
+                <tr>
+                  <td><code>company_name</code></td>
+                  <td>VARCHAR(180)</td>
+                  <td>บริษัท/หน่วยงาน snapshot</td>
+                </tr>
+                <tr>
+                  <td><code>contact_email</code></td>
+                  <td>VARCHAR(254)</td>
+                  <td>อีเมลผู้รับลิงก์; ไม่สร้าง customer account</td>
+                </tr>
+                <tr>
+                  <td><code>contact_phone</code></td>
+                  <td>VARCHAR(40)</td>
+                  <td>เบอร์ติดต่อ ตามฟอร์ม</td>
+                </tr>
+                <tr>
+                  <td><code>site_name</code></td>
+                  <td>VARCHAR(180), NULL</td>
+                  <td>หน้างาน/สถานที่ติดตั้ง</td>
+                </tr>
+                <tr>
+                  <td><code>system_slug</code></td>
+                  <td>VARCHAR(64), ASCII</td>
+                  <td>
+                    slug จาก service data เดิม หรือ <code>other</code>; PHP ตรวจ allowed values
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>impact</code></td>
+                  <td>ENUM</td>
+                  <td><code>question</code>, <code>partial</code>, <code>unavailable</code></td>
+                </tr>
+                <tr>
+                  <td><code>status</code></td>
+                  <td>ENUM</td>
+                  <td>
+                    <code>new</code>, <code>in_progress</code>, <code>waiting_customer</code>,
+                    <code>closed</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>subject</code></td>
+                  <td>VARCHAR(180)</td>
+                  <td>หัวข้อ ตาม limit UI</td>
+                </tr>
+                <tr>
+                  <td><code>description</code></td>
+                  <td>TEXT</td>
+                  <td>รายละเอียดเริ่มต้น; PHP จำกัด 5,000 ตัวอักษรตาม UI</td>
+                </tr>
+                <tr>
+                  <td><code>assigned_to</code></td>
+                  <td>INT UNSIGNED, NULL</td>
+                  <td>FK → admin_users; หนึ่งผู้รับผิดชอบหลัก</td>
+                </tr>
+                <tr>
+                  <td><code>contact_verified_at</code></td>
+                  <td>DATETIME, NULL</td>
+                  <td>ยืนยันการครอบครองอีเมลผ่านลิงก์แล้วเมื่อใด</td>
+                </tr>
+                <tr>
+                  <td><code>access_version</code></td>
+                  <td>INT UNSIGNED</td>
+                  <td>เริ่ม 1; เพิ่มเมื่อเพิกถอนสิทธิ์ลูกค้าทั้งเรื่อง</td>
+                </tr>
+                <tr>
+                  <td><code>lock_version</code></td>
+                  <td>INT UNSIGNED</td>
+                  <td>เริ่ม 0; กันทีมงานแก้ข้อมูลเก่าทับข้อมูลใหม่</td>
+                </tr>
+                <tr>
+                  <td><code>created_at</code></td>
+                  <td>DATETIME</td>
+                  <td>เวลาเปิดเรื่อง; immutable</td>
+                </tr>
+                <tr>
+                  <td><code>updated_at</code></td>
+                  <td>DATETIME</td>
+                  <td>กิจกรรมล่าสุดฝั่งทีมงาน รวมบันทึกภายใน</td>
+                </tr>
+                <tr>
+                  <td><code>last_public_activity_at</code></td>
+                  <td>DATETIME</td>
+                  <td>กิจกรรมล่าสุดที่ลูกค้ามีสิทธิ์เห็น</td>
+                </tr>
+                <tr>
+                  <td><code>closed_at</code></td>
+                  <td>DATETIME, NULL</td>
+                  <td>เวลาปิดรอบล่าสุด; เปิดกลับแล้วล้างค่านี้</td>
+                </tr>
+                <tr>
+                  <td><code>closed_by</code></td>
+                  <td>INT UNSIGNED, NULL</td>
+                  <td>FK → admin_users ผู้ปิด; ประวัติเดิมยังอยู่ใน events</td>
+                </tr>
+                <tr>
+                  <td><code>intake_key_hash</code></td>
+                  <td>BINARY(32)</td>
+                  <td>UQ; กันส่งฟอร์มเดิมซ้ำ</td>
+                </tr>
+                <tr>
+                  <td><code>intake_fingerprint</code></td>
+                  <td>BINARY(32)</td>
+                  <td>
+                    Hash ของข้อมูลที่ผ่าน validation; key เดิมกับ payload ต่างกันต้อง conflict
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            เก็บข้อมูลผู้ติดต่อเป็น snapshot ต่อเรื่อง เพื่อให้ข้อมูลย้อนหลังไม่เปลี่ยนตาม
+            CRM/รายชื่ออื่น รุ่นแรกไม่เปิดแก้อีเมลผู้แจ้งโดยตรง หากจะเพิ่มในอนาคตต้องยืนยันใหม่,
+            เพิ่ม access_version, เพิกถอน links/sessions เดิม และยกเลิก outbox ผู้รับเดิมใน
+            transaction เดียว
+          </p>
+        </div>
+      </details>
+      <details class="db-table" id="table-ticket_messages">
+        <summary>
+          <span class="table-number">2</span
+          ><span
+            ><code>ticket_messages</code
+            ><span class="summary-description">บทสนทนาและบันทึกภายใน</span></span
+          >
+        </summary>
+        <div class="detail-body">
+          <div class="table-scroll" role="region" tabindex="0" aria-label="ตารางข้อมูลในแบบร่าง">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col">ชนิดที่เสนอ</th>
+                  <th scope="col">กติกา/หน้าที่</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>PK</td>
+                </tr>
+                <tr>
+                  <td><code>ticket_id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>FK → service_tickets</td>
+                </tr>
+                <tr>
+                  <td><code>message_type</code></td>
+                  <td>ENUM</td>
+                  <td>
+                    <code>customer_message</code>, <code>staff_reply</code>,
+                    <code>internal_note</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>author_admin_id</code></td>
+                  <td>INT UNSIGNED, NULL</td>
+                  <td>FK → admin_users; ต้องมีสำหรับ staff_reply/internal_note</td>
+                </tr>
+                <tr>
+                  <td><code>author_name_snapshot</code></td>
+                  <td>VARCHAR(160)</td>
+                  <td>ชื่อแสดงผล ณ เวลาส่ง; server เป็นผู้กำหนด</td>
+                </tr>
+                <tr>
+                  <td><code>body</code></td>
+                  <td>TEXT</td>
+                  <td>เนื้อหา plain text; เสนอสูงสุด 5,000 ตัวอักษรต่อข้อความ</td>
+                </tr>
+                <tr>
+                  <td><code>request_key_hash</code></td>
+                  <td>BINARY(32)</td>
+                  <td>UQ ร่วมกับ ticket_id; child-key ของคำสั่ง + ชนิด/slot ของข้อความ</td>
+                </tr>
+                <tr>
+                  <td><code>request_fingerprint</code></td>
+                  <td>BINARY(32)</td>
+                  <td>ผูกชนิด/ผู้เขียน/เนื้อหา/รายการรูปกับคำสั่งเดิม</td>
+                </tr>
+                <tr>
+                  <td><code>created_at</code></td>
+                  <td>DATETIME</td>
+                  <td>เวลาเพิ่มข้อความ</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            ใช้ message_type ตัวเดียวแทน visibility ซ้ำซ้อน: customer_message/staff_reply
+            คือข้อความที่ลูกค้าเห็น internal_note คือบันทึกทีมงาน ห้ามเปลี่ยนชนิดย้อนหลัง
+            รุ่นแรกข้อความเป็น append-only ไม่แก้ทับ รายละเอียดเริ่มต้นเก็บใน tickets.description
+            จึงไม่ทำสำเนาเนื้อหาเดียวกันเป็นข้อความแรกอีกแถว
+          </p>
+          <p>
+            Customer endpoint บังคับชนิด customer_message เอง ไม่รับ author/visibility จาก browser
+            ข้อความหลังเปิดเรื่องต้องมีข้อความที่ไม่ใช่ช่องว่างหรือรูปพร้อมใช้งานอย่างน้อยหนึ่งรูป
+            ไม่ผูกผู้เขียนกับ FK customer session เพื่อให้ล้าง credential
+            ที่หมดอายุได้โดยประวัติธุรกิจไม่หาย
+          </p>
+        </div>
+      </details>
+      <details class="db-table" id="table-ticket_attachments">
+        <summary>
+          <span class="table-number">3</span
+          ><span
+            ><code>ticket_attachments</code
+            ><span class="summary-description">รูปแนบส่วนตัว</span></span
+          >
+        </summary>
+        <div class="detail-body">
+          <div class="table-scroll" role="region" tabindex="0" aria-label="ตารางข้อมูลในแบบร่าง">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col">ชนิดที่เสนอ</th>
+                  <th scope="col">กติกา/หน้าที่</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>PK</td>
+                </tr>
+                <tr>
+                  <td><code>ticket_id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>FK → service_tickets</td>
+                </tr>
+                <tr>
+                  <td><code>message_id</code></td>
+                  <td>BIGINT UNSIGNED, NULL</td>
+                  <td>NULL = รูปตอนเปิดเรื่อง; มีค่า = รูปของข้อความนั้น</td>
+                </tr>
+                <tr>
+                  <td><code>storage_key</code></td>
+                  <td>VARCHAR(191), ASCII binary</td>
+                  <td>UQ; ชื่อ/relative key ที่ server สร้าง ไม่ใช่ path จากผู้ใช้</td>
+                </tr>
+                <tr>
+                  <td><code>original_name</code></td>
+                  <td>VARCHAR(255)</td>
+                  <td>ชื่อแสดงผล; ไม่ใช้เป็น path หรือ raw HTTP header</td>
+                </tr>
+                <tr>
+                  <td><code>mime_type</code></td>
+                  <td>VARCHAR(50), ASCII</td>
+                  <td>ชนิดจริงหลังตรวจ/ถอดรหัสภาพ</td>
+                </tr>
+                <tr>
+                  <td><code>byte_size</code></td>
+                  <td>INT UNSIGNED</td>
+                  <td>ขนาดไฟล์จริง</td>
+                </tr>
+                <tr>
+                  <td><code>pixel_width</code></td>
+                  <td>INT UNSIGNED</td>
+                  <td>ความกว้างภาพจริง</td>
+                </tr>
+                <tr>
+                  <td><code>pixel_height</code></td>
+                  <td>INT UNSIGNED</td>
+                  <td>ความสูงภาพจริง</td>
+                </tr>
+                <tr>
+                  <td><code>sha256</code></td>
+                  <td>BINARY(32)</td>
+                  <td>ตรวจความสมบูรณ์; ไม่เป็น public access key และไม่ deduplicate ข้ามลูกค้า</td>
+                </tr>
+                <tr>
+                  <td><code>uploaded_by_admin_id</code></td>
+                  <td>INT UNSIGNED, NULL</td>
+                  <td>FK → admin_users; NULL สำหรับการอัปโหลดของลูกค้า</td>
+                </tr>
+                <tr>
+                  <td><code>file_state</code></td>
+                  <td>ENUM</td>
+                  <td>
+                    <code>ready</code>, <code>unavailable</code>; เปิดให้ดูเฉพาะ ready
+                    และไฟล์ที่ยังมีจริง
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>created_at</code></td>
+                  <td>DATETIME</td>
+                  <td>เวลาแนบรูป</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            เก็บรูปเป็นไฟล์นอก web root ไม่ใช้ BLOB/base64 หรือ media_files/public project uploads
+            เดิม รองรับ JPG/PNG/WebP สูงสุด 5 รูปต่อการเปิดเรื่อง/ต่อข้อความ รูปละ 5 MB ตามแนวทาง UI
+            เดิม บันทึกภายในแนบรูปได้ แต่รูปนั้นต้องรับสิทธิ์ internal ตามข้อความแม่
+          </p>
+        </div>
+      </details>
+      <details class="db-table" id="table-ticket_events">
+        <summary>
+          <span class="table-number">4</span
+          ><span
+            ><code>ticket_events</code
+            ><span class="summary-description">ประวัติสำหรับทีมงาน</span></span
+          >
+        </summary>
+        <div class="detail-body">
+          <div class="table-scroll" role="region" tabindex="0" aria-label="ตารางข้อมูลในแบบร่าง">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col">ชนิดที่เสนอ</th>
+                  <th scope="col">กติกา/หน้าที่</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>PK</td>
+                </tr>
+                <tr>
+                  <td><code>ticket_id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>FK → service_tickets</td>
+                </tr>
+                <tr>
+                  <td><code>message_id</code></td>
+                  <td>BIGINT UNSIGNED, NULL</td>
+                  <td>อ้างข้อความที่เกิดจากคำสั่งนี้ได้</td>
+                </tr>
+                <tr>
+                  <td><code>actor_kind</code></td>
+                  <td>ENUM</td>
+                  <td><code>customer</code>, <code>admin</code>, <code>system</code></td>
+                </tr>
+                <tr>
+                  <td><code>actor_admin_id</code></td>
+                  <td>INT UNSIGNED, NULL</td>
+                  <td>FK → admin_users เมื่อผู้ทำเป็น admin</td>
+                </tr>
+                <tr>
+                  <td><code>actor_name_snapshot</code></td>
+                  <td>VARCHAR(160)</td>
+                  <td>ชื่อแสดงผล ณ เวลาทำรายการ</td>
+                </tr>
+                <tr>
+                  <td><code>event_type</code></td>
+                  <td>VARCHAR(40), ASCII</td>
+                  <td>เช่น created/updated/customer_replied/access_verified; PHP allowlist</td>
+                </tr>
+                <tr>
+                  <td><code>details_json</code></td>
+                  <td>TEXT</td>
+                  <td>JSON ที่ PHP ตรวจแล้ว: ก่อน/หลังสถานะ ผู้รับผิดชอบ และ IDs ที่เกี่ยวข้อง</td>
+                </tr>
+                <tr>
+                  <td><code>request_key_hash</code></td>
+                  <td>BINARY(32)</td>
+                  <td>UQ ร่วม ticket_id; receipt ของคำสั่ง ไม่ใช่ credential</td>
+                </tr>
+                <tr>
+                  <td><code>request_fingerprint</code></td>
+                  <td>BINARY(32)</td>
+                  <td>รับประกันว่า retry ของคำสั่งเดิมมี payload เดิม</td>
+                </tr>
+                <tr>
+                  <td><code>created_at</code></td>
+                  <td>DATETIME</td>
+                  <td>เวลาเกิดเหตุการณ์</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            หนึ่ง business command มี event receipt หนึ่งแถว; การเปลี่ยนหลาย field อยู่ใน details
+            ของ event เดียว สร้างข้อความ/เปลี่ยนสถานะ/มอบหมาย/เพิ่มประวัติให้ commit ร่วมกัน
+            ไม่ทำสำเนา body รูปหรือข้อมูลลับลง log ไม่แก้ admin_events เดิมที่รองรับ auth/project;
+            ticket_events เป็นประวัติส่วนนี้โดยเฉพาะ ตารางนี้ไม่ออกทาง customer API
+            และไม่รับรองว่าผู้มีสิทธิ์แก้ Database โดยตรงแก้ log ไม่ได้
+          </p>
+        </div>
+      </details>
+      <details class="db-table" id="table-ticket_access_tokens">
+        <summary>
+          <span class="table-number">5</span
+          ><span
+            ><code>ticket_access_tokens</code
+            ><span class="summary-description">ลิงก์เฉพาะ Ticket</span></span
+          >
+        </summary>
+        <div class="detail-body">
+          <div class="table-scroll" role="region" tabindex="0" aria-label="ตารางข้อมูลในแบบร่าง">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col">ชนิดที่เสนอ</th>
+                  <th scope="col">กติกา/หน้าที่</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>PK</td>
+                </tr>
+                <tr>
+                  <td><code>ticket_id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>FK → service_tickets</td>
+                </tr>
+                <tr>
+                  <td><code>outbox_id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>FK → ticket_notification_outbox</td>
+                </tr>
+                <tr>
+                  <td><code>attempt_no</code></td>
+                  <td>SMALLINT UNSIGNED</td>
+                  <td>UQ ร่วมกับ outbox_id; หนึ่ง grant ต่อรอบส่ง</td>
+                </tr>
+                <tr>
+                  <td><code>token_hash</code></td>
+                  <td>BINARY(32)</td>
+                  <td>UQ; SHA-256 ของ token สุ่มอย่างน้อย 32 bytes</td>
+                </tr>
+                <tr>
+                  <td><code>recipient_email</code></td>
+                  <td>VARCHAR(254)</td>
+                  <td>ผู้รับที่ server กำหนดจาก contact ของ Ticket</td>
+                </tr>
+                <tr>
+                  <td><code>access_version</code></td>
+                  <td>INT UNSIGNED</td>
+                  <td>ต้องตรง version ปัจจุบันของ Ticket</td>
+                </tr>
+                <tr>
+                  <td><code>created_at</code></td>
+                  <td>DATETIME</td>
+                  <td>เวลาออกลิงก์</td>
+                </tr>
+                <tr>
+                  <td><code>expires_at</code></td>
+                  <td>DATETIME</td>
+                  <td>หมดอายุไม่เกิน deadline ของ notification</td>
+                </tr>
+                <tr>
+                  <td><code>used_at</code></td>
+                  <td>DATETIME, NULL</td>
+                  <td>แลกเป็น session แล้ว; ใช้ซ้ำไม่ได้</td>
+                </tr>
+                <tr>
+                  <td><code>revoked_at</code></td>
+                  <td>DATETIME, NULL</td>
+                  <td>ยกเลิกสิทธิ์ก่อนหมดอายุ</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            ไม่เก็บ raw token หรือ URL ที่มี secret ใน Database/log/outbox สร้างลิงก์จากโดเมน HTTPS
+            ใน config ที่เชื่อถือได้ ไม่ใช้ Host header ที่ผู้เรียกส่งมา Worker ออก token ใหม่ต่อ
+            attempt และถือ raw token เฉพาะใน memory จนส่งอีเมล ไม่จำเป็นต้องเก็บ secret payload
+            ในคิว
+          </p>
+        </div>
+      </details>
+      <details class="db-table" id="table-ticket_customer_sessions">
+        <summary>
+          <span class="table-number">6</span
+          ><span
+            ><code>ticket_customer_sessions</code
+            ><span class="summary-description">สิทธิ์ลูกค้าเฉพาะเรื่อง</span></span
+          >
+        </summary>
+        <div class="detail-body">
+          <div class="table-scroll" role="region" tabindex="0" aria-label="ตารางข้อมูลในแบบร่าง">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col">ชนิดที่เสนอ</th>
+                  <th scope="col">กติกา/หน้าที่</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>PK</td>
+                </tr>
+                <tr>
+                  <td><code>ticket_id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>FK → service_tickets</td>
+                </tr>
+                <tr>
+                  <td><code>access_token_id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>UQ + FK → ticket_access_tokens; grant ใช้ได้ครั้งเดียว</td>
+                </tr>
+                <tr>
+                  <td><code>session_token_hash</code></td>
+                  <td>BINARY(32)</td>
+                  <td>UQ; hash ของ cookie secret ไม่ใช้ admin_sessions</td>
+                </tr>
+                <tr>
+                  <td><code>csrf_token_hash</code></td>
+                  <td>BINARY(32)</td>
+                  <td>Hash ของ CSRF ที่ผูก session</td>
+                </tr>
+                <tr>
+                  <td><code>access_version</code></td>
+                  <td>INT UNSIGNED</td>
+                  <td>ต้องตรง version ปัจจุบันของ Ticket</td>
+                </tr>
+                <tr>
+                  <td><code>created_at</code></td>
+                  <td>DATETIME</td>
+                  <td>เวลาเริ่ม session</td>
+                </tr>
+                <tr>
+                  <td><code>last_seen_at</code></td>
+                  <td>DATETIME</td>
+                  <td>ตรวจ idle timeout</td>
+                </tr>
+                <tr>
+                  <td><code>expires_at</code></td>
+                  <td>DATETIME</td>
+                  <td>absolute expiry ไม่เลื่อนไปเรื่อย ๆ</td>
+                </tr>
+                <tr>
+                  <td><code>revoked_at</code></td>
+                  <td>DATETIME, NULL</td>
+                  <td>Logout/เพิกถอน</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            เสนอ cookie HttpOnly + Secure + SameSite=Lax, host-only และ path ต่อ Ticket เช่น
+            <code>/api/service-ticket/customer/ST-2026-000123/</code> เพื่อเปิดหลาย Ticket
+            คนละแท็บได้ ทุก customer endpoint และรูปใช้ prefix ของ Ticket เดียวกัน ไม่ใช้
+            localStorage เก็บ secret
+          </p>
+          <p>
+            ใช้แนวทาง CSRF ผูก session แบบที่ Admin เดิมใช้อยู่ แต่แยก namespace/key: server derive
+            CSRF ด้วย HMAC จาก session secret และ private key จึงคืน CSRF เดิมหลัง reload ได้ ตรวจ
+            hash ที่เก็บและตรวจ CSRF ทุกคำสั่งเขียน ไม่ rotate จนทำให้แท็บอื่นใช้ไม่ได้จากการอ่าน
+            session ล้าง session ที่หมดอายุก่อนล้าง access-token parent; messages ไม่ FK เข้าหา
+            credentials เหล่านี้
+          </p>
+        </div>
+      </details>
+      <details class="db-table" id="table-ticket_notification_outbox">
+        <summary>
+          <span class="table-number">7</span
+          ><span
+            ><code>ticket_notification_outbox</code
+            ><span class="summary-description">คิวอีเมลและ retry</span></span
+          >
+        </summary>
+        <div class="detail-body">
+          <div class="table-scroll" role="region" tabindex="0" aria-label="ตารางข้อมูลในแบบร่าง">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col">ชนิดที่เสนอ</th>
+                  <th scope="col">กติกา/หน้าที่</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>PK</td>
+                </tr>
+                <tr>
+                  <td><code>ticket_id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>FK → service_tickets</td>
+                </tr>
+                <tr>
+                  <td><code>event_id</code></td>
+                  <td>BIGINT UNSIGNED</td>
+                  <td>FK → ticket_events</td>
+                </tr>
+                <tr>
+                  <td><code>message_id</code></td>
+                  <td>BIGINT UNSIGNED, NULL</td>
+                  <td>ข้อความต้นทาง; ถ้าส่งลูกค้าต้องเป็น public type เท่านั้น</td>
+                </tr>
+                <tr>
+                  <td><code>recipient_kind</code></td>
+                  <td>ENUM</td>
+                  <td><code>customer</code>, <code>team</code></td>
+                </tr>
+                <tr>
+                  <td><code>recipient_email</code></td>
+                  <td>VARCHAR(254)</td>
+                  <td>ที่อยู่ผู้รับ snapshot; ไม่เก็บเป็น index ยาว</td>
+                </tr>
+                <tr>
+                  <td><code>recipient_access_version</code></td>
+                  <td>INT UNSIGNED, NULL</td>
+                  <td>Customer ต้องตรง Ticket; team ไม่ออกลิงก์ลูกค้า</td>
+                </tr>
+                <tr>
+                  <td><code>template_code</code></td>
+                  <td>VARCHAR(40), ASCII</td>
+                  <td>เช่น ticket_received/staff_replied/ticket_closed/access_link</td>
+                </tr>
+                <tr>
+                  <td><code>dedupe_hash</code></td>
+                  <td>BINARY(32)</td>
+                  <td>UQ; event + recipient_kind + ผู้รับ + template</td>
+                </tr>
+                <tr>
+                  <td><code>delivery_state</code></td>
+                  <td>ENUM</td>
+                  <td>
+                    <code>pending</code>, <code>processing</code>, <code>accepted</code>,
+                    <code>failed</code>, <code>cancelled</code>
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>attempts</code></td>
+                  <td>SMALLINT UNSIGNED</td>
+                  <td>จำนวนรอบที่ claim งานแล้ว</td>
+                </tr>
+                <tr>
+                  <td><code>available_at</code></td>
+                  <td>DATETIME</td>
+                  <td>เริ่มส่ง/ลองใหม่ได้เมื่อใด</td>
+                </tr>
+                <tr>
+                  <td><code>lease_owner</code></td>
+                  <td>CHAR(32), ASCII binary, NULL</td>
+                  <td>Nonce สุ่มใหม่ทุก claim ไม่ใช่ worker ID คงที่/secret เข้า Ticket</td>
+                </tr>
+                <tr>
+                  <td><code>locked_until</code></td>
+                  <td>DATETIME, NULL</td>
+                  <td>lease หมดอายุให้กู้คืนงานได้</td>
+                </tr>
+                <tr>
+                  <td><code>access_deadline_at</code></td>
+                  <td>DATETIME, NULL</td>
+                  <td>deadline คงที่ของกลุ่มลิงก์; retry ไม่ต่ออายุออกไป</td>
+                </tr>
+                <tr>
+                  <td><code>last_error_code</code></td>
+                  <td>VARCHAR(64), ASCII, NULL</td>
+                  <td>รหัสที่กรองแล้ว ไม่เก็บรหัสผ่าน/URL ลับ/ข้อความ exception ดิบ</td>
+                </tr>
+                <tr>
+                  <td><code>created_at</code></td>
+                  <td>DATETIME</td>
+                  <td>เวลา enqueue</td>
+                </tr>
+                <tr>
+                  <td><code>accepted_at</code></td>
+                  <td>DATETIME, NULL</td>
+                  <td>ผู้ให้บริการอีเมลรับคำขอส่งแล้ว ไม่ได้แปลว่าถึง inbox/อ่านแล้ว</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Admin users เดิมยังไม่มี field อีเมล รุ่นแรกเสนอส่งเตือนทีมไปกล่องกลางที่เจ้าของกำหนด
+            ไม่เดาอีเมลจาก username และยังไม่เพิ่มตารางอีเมลเจ้าหน้าที่รายคน
+          </p>
+        </div>
+      </details>
+      <h2 id="section-5" tabindex="-1">5. คีย์ ความสัมพันธ์ และ Index</h2>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="ตารางข้อมูลในแบบร่าง">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">ตาราง</th>
+              <th scope="col">Index หลักที่เสนอ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>service_tickets</td>
+              <td>
+                PK(id), UQ(intake_key_hash), (created_at,id), (status,created_at,id),
+                (impact,created_at,id), (system_slug,created_at,id), (assigned_to,created_at,id), FK
+                index ของ closed_by
+              </td>
+            </tr>
+            <tr>
+              <td>ticket_messages</td>
+              <td>
+                PK(id), UQ(id,ticket_id), UQ(ticket_id,request_key_hash),
+                (ticket_id,message_type,created_at,id), index author_admin_id
+              </td>
+            </tr>
+            <tr>
+              <td>ticket_attachments</td>
+              <td>
+                PK(id), UQ(storage_key), (ticket_id,message_id,id), (message_id,ticket_id), index
+                uploaded_by_admin_id
+              </td>
+            </tr>
+            <tr>
+              <td>ticket_events</td>
+              <td>
+                PK(id), UQ(id,ticket_id), UQ(ticket_id,request_key_hash), (ticket_id,created_at,id),
+                (message_id,ticket_id), index actor_admin_id
+              </td>
+            </tr>
+            <tr>
+              <td>ticket_notification_outbox</td>
+              <td>
+                PK(id), UQ(id,ticket_id), UQ(dedupe_hash), (delivery_state,available_at,id),
+                (delivery_state,locked_until,id), (ticket_id,created_at,id), (event_id,ticket_id),
+                (message_id,ticket_id)
+              </td>
+            </tr>
+            <tr>
+              <td>ticket_access_tokens</td>
+              <td>
+                PK(id), UQ(id,ticket_id), UQ(token_hash), UQ(outbox_id,attempt_no),
+                (outbox_id,ticket_id), (ticket_id,created_at,id), (expires_at,id)
+              </td>
+            </tr>
+            <tr>
+              <td>ticket_customer_sessions</td>
+              <td>
+                PK(id), UQ(session_token_hash), UQ(access_token_id), (access_token_id,ticket_id),
+                (ticket_id,expires_at,id), (expires_at,id)
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Composite ownership FK ที่ต้องกำหนดใน DDL ภายหลัง:</p>
+      <ul>
+        <li>attachments.(message_id,ticket_id) → messages.(id,ticket_id)</li>
+        <li>events.(message_id,ticket_id) → messages.(id,ticket_id)</li>
+        <li>outbox.(event_id,ticket_id) → events.(id,ticket_id)</li>
+        <li>outbox.(message_id,ticket_id) → messages.(id,ticket_id)</li>
+        <li>access_tokens.(outbox_id,ticket_id) → outbox.(id,ticket_id)</li>
+        <li>customer_sessions.(access_token_id,ticket_id) → access_tokens.(id,ticket_id)</li>
+      </ul>
+      <p>
+        ทุกตารางลูกยังมี FK ticket_id → service_tickets แยก แม้ FK ที่ message_id เป็น NULL
+        จะไม่ตรวจ parent message ใช้ ON DELETE RESTRICT
+        เป็นค่าเริ่มต้นเพื่อไม่ลบธุรกิจ/ประวัติตามกันโดยไม่ตั้งใจ; ลำดับ purge ให้กำหนดเมื่ออนุมัติ
+        retention FK กันผูกผิดเรื่อง ไม่ได้แทนการตรวจสิทธิ์ผู้เรียกต่อ Ticket
+      </p>
+      <p>
+        เลขอ้างอิงค้นตรงด้วย PK; ค้นชื่อ/หัวข้อ/บริษัทใช้ LIKE แบบ bound parameters ในรุ่นแรก
+        substring search อาจ scan แม้มี index ตัวกรอง จึงไม่สัญญาว่า index นี้ทำให้ค้นทุกคำได้เร็ว
+        ไม่ใช้ InnoDB FULLTEXT/JSON index ใน baseline นี้ และยังไม่ทำตารางยอดสรุปแยก
+      </p>
+      <h2 id="section-6" tabindex="-1">6. ลูกค้าตอบกลับอย่างไร</h2>
+      <ol>
+        <li>
+          ลูกค้าส่งฟอร์ม → สร้าง Ticket สถานะ new, รูปเริ่มต้น, event และคิวอีเมลใน transaction
+          เดียว
+        </li>
+        <li>หน้ารับเรื่องบอกว่าสร้าง Ticket แล้ว; ไม่อ้างว่าส่งอีเมลถึงแล้วเมื่อเพิ่งเข้าคิว</li>
+        <li>Worker ส่งลิงก์เฉพาะเรื่องไปยังอีเมลผู้แจ้ง ไม่แนบบันทึกภายใน/ไฟล์ส่วนตัวในอีเมล</li>
+        <li>
+          เสนอลิงก์แบบ fragment เก็บ token ชั่วคราวใน memory แล้วล้าง URL;
+          ลูกค้าต้องกดยืนยันเปิดเรื่อง
+        </li>
+        <li>
+          POST แลกลิงก์ → ตรวจ hash/expiry/recipient/access_version/used_at/revoked_at → consume
+          grant และสร้าง session ใน transaction เดียว
+        </li>
+        <li>
+          ไม่ consume token จาก GET หรือจากการโหลด JavaScript อัตโนมัติ
+          เพราะตัวสแกนอีเมลอาจเปิดก่อนลูกค้า
+        </li>
+        <li>
+          ลูกค้าเห็นรายละเอียดและเฉพาะ customer_message/staff_reply พร้อมรูปที่ตนมีสิทธิ์ดู
+          แล้วตอบ/แนบรูปได้
+        </li>
+        <li>
+          ถ้าสถานะ waiting_customer ให้ข้อความและสถานะใหม่ in_progress commit พร้อมกัน; closed
+          อ่านอย่างเดียวตามข้อเสนอ
+        </li>
+      </ol>
+      <p>
+        อีเมลที่ผู้กรอกระบุยังไม่ถือว่ายืนยันจนแลกลิงก์สำเร็จ contact_verified_at แยกจาก status
+        ถ้าอีเมลไม่ถูกต้อง/ส่งล้มเหลว Ticket ยังอยู่ให้ทีมงานตรวจและติดต่อทางข้อมูลที่มี
+        ลิงก์ใช้แล้ว/หมดอายุแต่ไม่มี session ให้ขอลิงก์ใหม่ คำตอบของฟอร์มขอลิงก์ต้องไม่เปิดเผยว่าพบ
+        Ticket/อีเมลหรือไม่ เลข Ticket + อีเมลใช้ขอส่งลิงก์ได้ แต่ไม่ใช้เป็นหลักฐานสิทธิ์อ่านข้อมูล
+      </p>
+      <h2 id="section-7" tabindex="-1">7. ขอบเขตข้อมูลและสิทธิ์</h2>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="ตารางข้อมูลในแบบร่าง">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">ผู้ใช้</th>
+              <th scope="col">ข้อมูล/คำสั่งที่เสนอ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>admin</td>
+              <td>
+                อ่าน/จัดการทุก Ticket, มอบหมาย, เปลี่ยนสถานะ/ผลกระทบ, ตอบลูกค้า, บันทึกภายใน,
+                เพิกถอนสิทธิ์
+              </td>
+            </tr>
+            <tr>
+              <td>editor</td>
+              <td>
+                ข้อเสนอเริ่มต้น: อ่าน/ตอบ/ทำงานเฉพาะ Ticket ที่ได้รับมอบหมาย; ไม่มอบหมายให้ผู้อื่น
+              </td>
+            </tr>
+            <tr>
+              <td>ลูกค้าที่มี session</td>
+              <td>เฉพาะ Ticket ที่ผูก session; ดู/ตอบ public messages และรูปที่ตรวจสิทธิ์แล้ว</td>
+            </tr>
+            <tr>
+              <td>ผู้ไม่ยืนยัน</td>
+              <td>ส่งฟอร์ม/ขอลิงก์/ยืนยันลิงก์; อ่านรายละเอียดด้วยเลข Ticket อย่างเดียวไม่ได้</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        สิทธิ์ editor ยังเป็นข้อเสนอให้เจ้าของยืนยัน ยอดสรุปต้องใช้ scope
+        เดียวกับรายการที่ผู้ใช้นั้นมีสิทธิ์อ่าน ห้ามส่ง internal notes/events มาให้ browser
+        ลูกค้าแล้วซ่อนด้วย React ต้อง whitelist ฝั่ง server ตั้งแต่ query/serializer รวมถึง
+        download/thumbnail/export/email ไม่ใช่ตรวจเฉพาะหน้าแสดงข้อความ
+      </p>
+      <p>
+        Customer DTO ไม่ส่ง lock_version/updated_at ที่เปลี่ยนจากงานภายใน, actor IDs, private
+        storage_key, outbox errors หรือ credential hashes ใช้ last_public_activity_at
+        สำหรับเวลาที่ลูกค้าเห็น เก็บสถานะไฟล์และอีเมลคนละเรื่องกับสถานะงาน
+        ไม่ใช้ส่งเมลไม่ผ่านไปเปลี่ยน Ticket เป็นปิดแล้ว
+      </p>
+      <h2 id="section-8" tabindex="-1">8. Transaction และการส่งซ้ำ</h2>
+      <ul>
+        <li>
+          ทุกการเปลี่ยนงาน lock แถว Ticket ก่อน ตรวจสถานะล่าสุด แล้วค่อย
+          messages/files/events/outbox ตามลำดับคงที่
+        </li>
+        <li>Admin update ต้องตรง lock_version เดิม; ไม่ตรงคืน conflict และให้ UI เก็บค่าร่างไว้</li>
+        <li>
+          ลูกค้าตอบใช้สถานะล่าสุดใต้ row lock ไม่ต้องรับ lock_version ที่รวมกิจกรรมภายในจากลูกค้า
+        </li>
+        <li>
+          ใช้ request key จากคำสั่งเดิมและ fingerprint กันกดซ้ำ/เครือข่ายขาด key เดิม+payload
+          เดิมคืนผลเดิม; ต่าง payload คืน conflict
+        </li>
+        <li>
+          Event receipt หนึ่งแถวต่อคำสั่งรวมรายการเปลี่ยนทั้งหมด จึงใช้
+          UQ(ticket_id,request_key_hash) ได้
+        </li>
+        <li>
+          ถ้าคำสั่งเดียวมีทั้ง staff_reply และ internal_note ให้ derive child-key ของแต่ละข้อความ
+        </li>
+      </ul>
+      <p>
+        จาก command-key + message_type + slot ที่คงที่; events ยังใช้ command-key เดียวเป็น receipt
+        จึงไม่ติด unique ของ messages และตรวจ fingerprint ของคำสั่งรวมก่อน retry
+      </p>
+      <ul>
+        <li>
+          Ticket/ข้อความ/รูป metadata/event/คิวแจ้งเตือน commit หรือ rollback ร่วมกัน และเพิ่ม
+          version สำหรับ business mutation
+        </li>
+        <li>
+          การตอบพร้อมปิดเรื่องต้องตัดสินภายใต้ Ticket lock เดียวกัน ถ้าปิดก่อนแล้ว reply มาทีหลังให้
+          conflict โดยไม่ทิ้งค่าร่าง
+        </li>
+        <li>
+          แจ้งเจ้าหน้าที่ปิดเรื่องต้องมี public summary พร้อมผล/เหตุผล;
+          เปิดกลับต้องมีเหตุผลลงประวัติ
+        </li>
+      </ul>
+      <h2 id="section-9" tabindex="-1">
+        9. ไฟล์และอีเมล: สิ่งที่ transaction SQL อย่างเดียวไม่ครอบคลุม
+      </h2>
+      <h3>รูปแนบ</h3>
+      <p>
+        ตรวจชนิด/เนื้อหา/ขนาด/พิกเซลและถอดรหัสภาพได้จริงก่อนยอมรับ รองรับเฉพาะสามชนิดใน UI ไม่รับ
+        URL ภายนอกมาให้ server ไปดาวน์โหลด ไม่รับ path จากลูกค้า และไม่นำไฟล์ Ticket ไปเผยแพร่เป็น
+        project media เขียนไฟล์ที่ตรวจแล้วใน private storage ก่อน commit metadata; ถ้า DB rollback
+        อาจมี orphan file ให้มี cleanup หลังช่วงผ่อนผันและตรวจว่าไม่มี row อ้างก่อนลบ
+        ไม่ลบตามเวลาล้วน ถ้าไฟล์หายหลัง commit ให้แจ้ง unavailable แทนส่ง success ปลอม
+      </p>
+      <p>
+        API เปิดรูปต้องตรวจ session → Ticket → parent message type → file_state/ไฟล์จริงทุกครั้ง รูป
+        message_id=NULL คือรูปตอนเปิดเรื่อง ไม่ใช่ช่อง bypass สิทธิ์; รูปของ internal_note ห้ามออก
+        customer endpoint ตอบด้วย MIME ที่ตรวจแล้ว, nosniff และ private/no-store ไม่คืน public URL
+        หรือ storage_key ให้ลูกค้า สำรอง Database พร้อม private files ให้สอดคล้องกัน การลบ/retention
+        รอข้อกำหนดเจ้าของ
+      </p>
+      <h3>คิวแจ้งเตือน</h3>
+      <p>
+        Worker claim งานด้วย transaction สั้น/row lock หรือ atomic lease แล้ว commit ก่อนส่ง SMTP
+        ไม่ถือ SQL transaction ค้างระหว่างส่งอีเมล ไม่ใช้ SKIP LOCKED ใน baseline นี้ lease_owner
+        เป็น nonce สุ่มใหม่ทุก claim; ออก grant และ ack/fail ต้องตรวจทั้ง lease_owner และ
+        attempt_no/lease ที่ยังใช้ได้ ห้าม worker เก่าเขียนทับ worker ที่รับงานต่อ หลัง claim commit
+        ค่อยเปิด transaction ใหม่เพื่อ lock Ticket ก่อน outbox ตรวจ lease/access_version ซ้ำ
+        แล้วสร้าง grant ของ attempt ปัจจุบันก่อน commit จึงส่ง SMTP ภายนอก transaction
+      </p>
+      <p>
+        เสนอสูงสุด 5 attempts ต่อ notification พร้อม backoff และ deadline ลิงก์ 24
+        ชั่วโมงนับจากสร้างงาน แต่ละ attempt ออก grant ใหม่ hash-only; grants
+        เก่าที่อาจส่งถึงแล้วไม่ถูก revoke เงียบ ๆ เพื่อ retry จำนวน grants ต่อ job ไม่เกินจำนวน
+        attempts และ expiry ทุก grant ไม่เกิน deadline เดิม หากหมดอายุ/ครบโควตาให้ failed
+        และแจ้งทีมงาน; การขอส่งใหม่เป็น notification ใหม่ที่ถูก rate-limit
+      </p>
+      <p>
+        หาก SMTP รับแล้วแต่ worker ล่มก่อน ack อาจส่งอีเมลซ้ำตอน retry จึงเป็น at-least-once
+        dedupe_hash กันสร้าง job ซ้ำ แต่ไม่รับรอง exactly-once ในกล่องอีเมลหรือว่าลูกค้าอ่านแล้ว
+        pending/processing/accepted/failed/cancelled ต้องแสดงตามจริง และไม่อ้างว่า queued =
+        delivered เมื่อ access_version เปลี่ยน ต้องยกเลิกคิวผู้รับเดิมและเพิกถอน grants/sessions;
+        worker ตรวจ version ก่อนออกลิงก์
+      </p>
+      <h2 id="section-10" tabindex="-1">10. ความเข้ากันได้กับระบบเดิม</h2>
+      <p>
+        อิง MySQL 5.5.44 ที่บันทึกไว้ใน repo ไม่ได้ตรวจ Hosting ใหม่ในงานนี้ ใช้ InnoDB +
+        utf8mb4_unicode_ci และ technical identifiers แบบ ASCII/binary ออกแบบ index
+        สั้นภายใต้ขอบเขตเดิม และจับชนิด FK ให้ตรงกัน การ lock เพื่อแก้ค่าต้องอยู่ใน transaction ตาม
+        <a
+          href="https://docs.oracle.com/cd/E19957-01/mysql-refman-5.5/storage-engines.html"
+          target="_blank"
+          rel="noreferrer"
+          >MySQL 5.5 InnoDB manual</a
+        >
+      </p>
+      <p>
+        ไม่ใช้ native JSON, generated columns, DATETIME(6), automatic DATETIME defaults, InnoDB
+        FULLTEXT หรือ SKIP LOCKED; JSON metadata เป็น TEXT ที่ PHP validate ไม่ฝากกฎ
+        author/type/จำนวนไฟล์/สถานะกับ CHECK ซึ่ง baseline เดิมไม่บังคับ native JSON
+        ถูกเพิ่มภายหลังใน
+        <a
+          href="https://dev.mysql.com/doc/relnotes/mysql/5.7/en/news-5-7-8.html"
+          target="_blank"
+          rel="noreferrer"
+          >MySQL 5.7.8 release notes</a
+        >
+        รายละเอียด syntax เดิมอยู่ใน
+        <a
+          href="https://docs.oracle.com/cd/E19957-01/mysql-refman-5.5/sql-syntax.html"
+          target="_blank"
+          rel="noreferrer"
+          >MySQL 5.5 SQL reference</a
+        >
+      </p>
+      <p>
+        PHP เดิมรองรับการสุ่ม secret ด้วย
+        <a
+          href="https://www.php.net/manual/en/function.random-bytes.php"
+          target="_blank"
+          rel="noreferrer"
+          >random_bytes</a
+        >
+        และตรวจ secret แบบเทียบเวลาปลอดภัยด้วย
+        <a
+          href="https://www.php.net/manual/en/function.hash-equals.php"
+          target="_blank"
+          rel="noreferrer"
+          >hash_equals</a
+        >
+        ไม่มี raw access/session tokens หรือรหัสผ่านใน Git/เอกสารตัวอย่าง
+      </p>
+      <h2 id="section-11" tabindex="-1">11. สิ่งที่ต้องตกลงก่อนเริ่มสร้าง</h2>
+      <div class="table-scroll" role="region" tabindex="0" aria-label="ตารางข้อมูลในแบบร่าง">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">เรื่อง</th>
+              <th scope="col">ข้อเสนอเริ่มต้น</th>
+              <th scope="col">สถานะ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ลูกค้าตอบกลับ</td>
+              <td>ผ่านลิงก์เฉพาะ Ticket ทางอีเมล ไม่สมัครบัญชี ไม่ parse inbound email</td>
+              <td>รอตรวจแบบ</td>
+            </tr>
+            <tr>
+              <td>อายุสิทธิ์</td>
+              <td>ลิงก์ single-use 24 ชม.; session สูงสุด 7 วัน/idle 24 ชม.; เพิกถอนได้</td>
+              <td>รอยืนยัน</td>
+            </tr>
+            <tr>
+              <td>เรื่องปิดแล้ว</td>
+              <td>ลูกค้าอ่านได้ ทีมงานเปิดกลับพร้อมเหตุผล</td>
+              <td>รอยืนยัน</td>
+            </tr>
+            <tr>
+              <td>สิทธิ์ editor</td>
+              <td>เฉพาะเรื่องที่ได้รับมอบหมาย; admin ดูแลทั้งหมด</td>
+              <td>รอยืนยัน</td>
+            </tr>
+            <tr>
+              <td>เลข Ticket</td>
+              <td>ST-YYYY-globalID ไม่รีเซ็ตเลขทุกปี</td>
+              <td>รอยืนยัน</td>
+            </tr>
+            <tr>
+              <td>ส่งอีเมลจริง</td>
+              <td>เลือก SMTP/provider, กล่องกลางทีมงาน, ตรวจ cron/worker บน Hosting</td>
+              <td>ยังไม่กำหนด</td>
+            </tr>
+            <tr>
+              <td>เก็บ/ลบข้อมูล</td>
+              <td>กำหนดอายุ Ticket/ข้อความ/รูป/credentials/backup และขั้นตอน purge</td>
+              <td>ยังไม่กำหนด</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        ก่อนลงมือจริงต้องจัดทำ migration/verification/rollback plan
+        ของชุดใหม่และทดสอบในฐานแยกที่ได้รับอนุญาต รวมการส่งซ้ำ, ข้ามสิทธิ์ Ticket/รูป, internal note
+        leakage, หมดอายุ/เพิกถอน, concurrent reply/close, mail retry/crash และไฟล์หาย
+        <strong>ขั้นตอนเหล่านี้ยังไม่ได้รันในงานออกแบบนี้</strong>
+      </p>
+      <p class="footer">
+        แบบร่างสำหรับพิจารณา · หน้านี้แสดงเอกสารเท่านั้น ไม่มีคำสั่งสร้าง Database หรือส่งข้อมูล
+      </p>
+      <a class="download" href="../database/service-ticket-design.md" download
+        >ดาวน์โหลดแบบ Markdown</a
+      >
+    </main>
+    <script>
+      document.querySelectorAll('[data-table]').forEach((link) =>
+        link.addEventListener('click', (event) => {
+          event.preventDefault()
+          const target = document.getElementById('table-' + link.dataset.table)
+          target.open = true
+          history.replaceState(null, '', '#' + target.id)
+          target.scrollIntoView({ block: 'start' })
+          target.querySelector('summary').focus({ preventScroll: true })
+        }),
+      )
+      document.getElementById('expand-fields').addEventListener('click', (event) => {
+        const button = event.currentTarget
+        const open = button.getAttribute('aria-expanded') !== 'true'
+        document.querySelectorAll('.db-table').forEach((table) => (table.open = open))
+        button.setAttribute('aria-expanded', String(open))
+        button.textContent = open ? 'ย่อ Field ทุกตาราง' : 'ขยาย Field ทุกตาราง'
+      })
+    </script>
+  </body>
+</html>

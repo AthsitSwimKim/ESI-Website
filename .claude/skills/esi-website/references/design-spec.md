@@ -36,9 +36,14 @@ colours and hierarchy are what must match.
 | `esi-text` | `#172033` | Body text |
 | `esi-muted` | `#5B6577` | Descriptions, captions, breadcrumb (derived — not in the spec; keep it the only grey) |
 | `esi-border` | `#DCE4EF` | Card borders, dividers, dotted timeline (derived) |
+| `esi-impact-low` | `#15803D` | Admin Ticket impact legend: question about system use, white text (D68) |
+| `esi-impact-medium` | `#FACC15` | Admin Ticket impact legend: partially working, navy text (D68) |
+| `esi-impact-high` | `#B91C1C` | Admin Ticket impact legend: unavailable system, white text (D68) |
 | `white` | `#FFFFFF` | Header, cards, text on dark |
 
-Do not introduce other hues. Tints are these colours at an opacity (`bg-esi-navy/85`, `text-white/75`).
+Do not introduce other hues. The three impact colours are the owner's explicit semantic
+exception for the Admin Ticket legend (D68, 2026-11-13), not new brand accents. Tints are
+these colours at an opacity (`bg-esi-navy/85`, `text-white/75`).
 
 Gradients (define once as CSS custom properties / utilities):
 
@@ -468,7 +473,19 @@ existing grid, and all checklist copy, typography, colour and spacing stay uncha
   Gallery (if `gallery`: grid 3/2/1, images 4:3, click opens a simple lightbox with keyboard
   support — or skip the lightbox if it adds a dependency) → Related Projects (same category,
   excluding self, 3 cards) → CTA. Unknown slug → 404.
-- **Contact** (`/contact`): PageHero → 2-column: left card (`bg-esi-light`, 4px radius) with
+- **Contact** (`/contact`): PageHero → owner-supplied ESI Service Ticket banner (D62,
+  2026-11-12) → 2-column contact/map layout. Display the original 2172×724 PNG at the
+  full Container width with automatic height and no cropping. Owner update D63 adds a
+  localized Report an issue button in the artwork's empty oval from `md`; smaller screens
+  show the full-size button below the image. While the data URL is empty, use a native
+  button without navigation; keep hover/press feedback active as requested by the owner.
+  Hover uses esi-secondary and pressing uses esi-navy, with the shared color transition.
+  Latest owner refinement: use the shared Primary Button with esi-blue fill, white text
+  and its standard chevron on all widths; retain the original oval artwork in the PNG.
+  The overlaid desktop button must have fully rounded capsule ends and an inset fit within
+  the oval artwork; this image-specific shape overrides the usual 4px button radius.
+  Use the normal section top padding and a 32px / 48px (mobile / `md`) gap below the banner.
+  Localized alt text and image metadata live in `src/data/contact.ts`. Left card (`bg-esi-light`, 4px radius) with
   company name, address, phone (`tel:`), email (`mailto:`), business hours, each with a 20px
   icon; primary button `Email us` (`mailto:info@esi-th.com?subject=...`) and outline `Call
   038-623-000` (`tel:`); right: Google Maps `<iframe>` (embed URL built from the address, no
@@ -477,6 +494,57 @@ existing grid, and all checklist copy, typography, colour and spacing stay uncha
 - **404** (`/*`): dark full-height section (`--gradient-dark` + network graphic), centred:
   eyebrow `404 — PAGE NOT FOUND`, display h1 `The page you are looking for may have been moved
   or no longer exists.`, `Back to Home` (light button). Returns a proper `<title>404 | ESI</title>`.
+
+**Service Ticket preview (D64, 2026-11-12):** `/service-ticket` is reached from the Contact
+banner. Reuse PageHero with the existing Contact photo, a Home / Contact / Service Ticket
+breadcrumb and no CTA band. A light section contains the preview notice, white form panel
+and a 320px ESI contact sidebar on desktop; stack on smaller screens. Contact details and
+issue details use separate compact section titles. Labels sit above 48px controls with the
+standard 4px radius, border tokens and focus rings. Review/edit keeps the entered values
+in memory; the actual submit button is disabled. Copy and fields are drafts for owner
+review, with no backend, email or persistence. See `docs/service-ticket-preview.md`.
+
+D65 adds an optional image-attachment field below the issue description, with an outline
+Choose images button, limits/count text and contained thumbnails in two / three columns.
+Each preview has a wrapping filename and a 44px removal control. The review screen shows
+the same images without removal controls. JPG/PNG/WebP, 5 images, 5 MB each are the initial
+limits stored in service-ticket data; no image is uploaded or saved in this preview.
+
+D67 replaces the D66 scaffold with Product UI under the existing Admin authentication
+layout. Match its white header, ESI logo, language switch, account menu, 1600px content
+width and light page background. Remove scaffold notices and detail-preview navigation.
+Four clickable status cards show counts from the same collection as the list (zero for an
+empty ready collection, em dash while loading/error). Search/status/system/impact filters
+use URL state and filter records together; paginate at 25 rows. Use a keyboard-scrollable
+table from `md`, and stacked ticket cards on mobile. Distinguish empty, no matching results,
+loading, load error with retry, and unknown-ticket states using ordinary product copy.
+`service-tickets/:ticketId` renders the supplied customer's contact, issue, images, notes
+and activity; image thumbnails open the shared accessible ImageViewer modal. Management
+and history form a sidebar from `xl`. Editing appears only with a supplied authorized
+writer, including saving/success/error states and protection against discarding unsaved
+edits. Default data remains empty/read-only; no Ticket database/API is added. No fabricated
+ticket records, counts, assignees or histories. See `docs/admin-service-ticket-structure.md`.
+
+D68 adds an impact legend directly below the four status summaries and above filters:
+three solid rectangular blocks, green → yellow → red, using the impact tokens above.
+Labels reuse the existing question / partially working / unavailable options. Keep text
+alongside colour so meaning does not depend on colour perception. These blocks are
+informational summaries, not buttons. D69 adds the full workspace's count and record unit
+inside each block, independently of search/status/system/impact filters and pagination,
+matching the status summaries. Show zero for an empty ready collection and an em dash
+while loading or in error; do not show stale totals as confirmed data.
+Keep them on one row where space permits
+and stack on narrow screens without overflow. Thai and English use the same data source.
+
+D70 completes the detail view: a subject summary card with status and impact badges,
+created time and assignee, then section jump links for mobile. Display the issue before
+contact information; retain image thumbnails/count, the image modal, internal notes and
+management/history sidebar. Return to list preserves its search, filters and pagination.
+Unknown/loading/error/read-only behavior remains as above. A labelled example at
+`service-tickets/example` exists only in Dev behind the same Login. Its example customer,
+staff and history are explicitly marked; its images reuse owner-supplied CCTV references.
+It supports local status/assignment/note edits and reset for review. The live collection
+remains empty, and the example route/data/module are excluded from production builds.
 
 ---
 

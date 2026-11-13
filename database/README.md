@@ -4,7 +4,14 @@ Schema สำหรับ `esithcom_website` บน Chaiyo Hosting ออกแ�
 และการแยกฉบับร่างออกจากฉบับเผยแพร่ ใช้ MySQL 5.5.44 เป็นขั้นต่ำที่ตรวจพบในบัญชี
 ยังแนะนำให้ย้ายไป MySQL รุ่นที่ได้รับการสนับสนุนก่อนเปิดใช้งาน Admin จริง
 
-## ติดตั้ง
+## Service Ticket — แบบร่างเท่านั้น (D71)
+
+แบบที่เสนออยู่ใน [service-ticket-design.md](service-ticket-design.md)
+และ [หน้าเอกสารพร้อมแผนผัง](../docs/service-ticket-database-design.html)
+เป็นข้อเสนอ 7 ตารางใหม่และอ้าง `admin_users` เดิม ยังไม่สร้างตาราง ไม่เชื่อม Database
+และไม่รวม SQL/migration ของ Service Ticket ให้รัน ต้องตรวจแบบก่อนเริ่ม implementation
+
+## ติดตั้ง Schema Admin เดิม
 
 ไฟล์ `001_admin_schema.sql` ใช้กับฐานว่างที่เลือกชื่อ `esithcom_website` แล้วเท่านั้น
 รันครั้งเดียวผ่าน SQL หรือ Import ของ phpMyAdmin ไม่มี `DROP`, `TRUNCATE`, การสร้าง

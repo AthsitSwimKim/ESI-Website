@@ -1,5 +1,164 @@
 # แผนพัฒนาเว็บไซต์ ESI — Corporate Website Redesign
 
+### ออกแบบ Database Service Ticket เพื่อพิจารณา (2026-11-13, D71)
+
+เจ้าของระบุให้ออกแบบก่อนและยังไม่สร้าง จัดทำ `database/service-ticket-design.md`
+พร้อมหน้าเอกสารภาพรวม/แผนผัง/Field ที่ `docs/service-ticket-database-design.html`
+เสนอ 7 ตารางใหม่และใช้ admin_users เดิม: tickets, messages (แยก public/internal ด้วยชนิด),
+attachments ส่วนตัว, events, access tokens แบบใช้ครั้งเดียว, customer sessions เฉพาะ Ticket,
+notification outbox พร้อม retry/lease และคุมการส่งซ้ำ โดยอิง baseline MySQL 5.5.44 ที่บันทึกไว้
+
+กำหนดความสัมพันธ์/ownership FK, field/index, state transitions, optimistic lock/idempotency,
+ลิงก์ตอบกลับลูกค้า, privacy projection และแนวทางไฟล์/คิวที่ transaction SQL ไม่ครอบคลุม
+แยกข้อเสนอที่รอยืนยัน: อายุสิทธิ์, editor scope, เรื่องปิดแล้ว, เลขรายปี, SMTP/cron และ retention
+มีการ review schema/compatibility แยกก่อนส่งแบบ และอ้างอิงเอกสาร MySQL/PHP ทางการ
+
+- [x] ออกแบบ/ตรวจข้อขัดแย้ง และจัดทำเอกสารแบบเท่านั้น; ไม่สร้างหรือแก้ตาราง ไม่เชื่อม DB ไม่รัน SQL/migration/test ที่สร้างฐาน และไม่แก้ source ของระบบ Ticket
+- [x] ตรวจหน้าเอกสาร Chrome ที่ 375/768/1280/1440px: แผนผัง/เลือก 7 ตาราง/ขยาย field/axe/overflow ผ่านและไม่มี API calls; Prettier/diff ผ่าน และไม่มี SQL file เปลี่ยน
+- [x] จัดทำลิงก์เอกสารสำหรับมือถือและเปิดหน้าแบบให้เจ้าของพิจารณา; ยังไม่อนุมัติ implementation/commit/push/deploy
+
+### หน้ารายละเอียด Ticket และตัวอย่างใน Dev (2026-11-13, D70)
+
+เจ้าของให้ทำหน้ารายละเอียดต่อ ปรับหน้า `service-tickets/:ticketId` ให้เห็นหัวข้อ/สถานะ/
+ระดับผลกระทบสีเดียวกับหน้ารายการ พร้อมวันที่แจ้งและผู้รับผิดชอบ มีทางลัดไปปัญหา/รูป/
+การจัดการ/ประวัติสำหรับมือถือ แสดงรายละเอียดปัญหาก่อนข้อมูลผู้ติดต่อ, จำนวนรูปและ modal
+ดูภาพเดิม, บันทึกภายในและประวัติ แถวรายการส่ง search/page มาด้วยเพื่อกลับตำแหน่งตัวกรองเดิม
+
+เนื่องจาก collection จริงยังว่าง จึงเพิ่ม `/admin-portal-update/service-tickets/example`
+เฉพาะ Dev ใต้ Login เดิม พร้อมปุ่ม “ดู Ticket ตัวอย่าง” ใน Dev ตัวอย่างระบุชัดทุกส่วน
+ใช้ภาพ CCTV จาก Company Profile เดิม ทดลองสถานะ/มอบหมาย/บันทึกและประวัติใน memory ได้
+รีเซ็ต/โหลดใหม่แล้วเริ่มใหม่ โดยไม่เพิ่มลงรายการจริง ไม่ส่ง API/อีเมล และไม่เพิ่ม Database
+route/module/data ของตัวอย่างถูกตัดออกจาก production build; หน้าข้อมูลจริงยังใช้ provider เดิม
+
+- [x] Chrome ผ่าน LAN ทั้ง TH/EN ที่ 375/768/1024/1280/1440px: เปิดจากรายการ, summary/ทางลัด, รูป 2 รูป/modal/Escape/focus, บันทึก/ประวัติ/สลับภาษาไม่เสียค่าร่าง, ยืนยันก่อนออก/รีเซ็ต, reload ล้างตัวอย่าง, กลับตัวกรองและหน้ารายการเดิม; axe/overflow ผ่าน และไม่มี API write
+- [x] anonymous ต้อง Login, ตัวอย่างไม่เปลี่ยนยอด 0 ของ collection จริง, production ไม่มี chunk/data EXAMPLE-001, unit tests 59 ผ่าน พร้อม typecheck/lint/build; audit สะอาด 27 routes × 4 widths
+- [x] อัปเดตเอกสาร/Prettier/lint/diff check ผ่าน; ภาพจริงใน `screenshots/ticket-detail/`; ยังไม่ commit/push/deploy
+
+### จำนวน Ticket ในบล็อกระดับผลกระทบ (2026-11-13, D69)
+
+เจ้าของให้แสดงจำนวนในบล็อกเขียว/เหลือง/แดง เพิ่มตัวเลขพร้อมหน่วย “รายการ” จาก collection
+เดียวกับหน้ารายการ โดยนับทั้งหมดรวมเรื่องปิดแล้ว และไม่เปลี่ยนตามตัวกรอง/การแบ่งหน้า
+เหมือนการ์ดสถานะ ใช้ 0 เมื่อข้อมูลพร้อมและว่าง, ใช้ — ระหว่าง loading/error
+ไม่เพิ่ม Database/API หรือ Ticket สมมติใน product
+
+- [x] Chrome ผ่าน LAN ทั้ง TH/EN ที่ 375/768/1024/1280/1440px: 0 เมื่อว่าง, provider QA หลายระดับ 6/9/12, ยอดคงเดิมเมื่อกรอง/ค้นหา/แบ่งหน้า, loading/error ใช้ — และ retry กลับยอดจริง; axe/overflow ผ่าน และตรวจภาพจริง
+- [x] typecheck/lint/58 tests/build ผ่าน, audit สะอาด 26 routes × 4 widths, เอกสาร/Prettier/diff check ผ่าน; ไม่ commit/push/deploy
+
+### บล็อกสีระดับผลกระทบใน Admin Ticket (2026-11-13, D68)
+
+เจ้าของให้เพิ่มบล็อกสีเขียว/เหลือง/แดงใต้การ์ดสถานะตามภาพ จึงเพิ่มแถบ “ระดับผลกระทบ”
+เหนือฟอร์มตัวกรอง: เขียว = สอบถามวิธีใช้งานระบบ, เหลือง = ใช้งานได้บางส่วน,
+แดง = ระบบไม่สามารถใช้งานได้ ใช้ตัวเลือก/คำแปลเดิมและกำหนด semantic tokens ใน `@theme`
+เฉพาะแถบนี้ มีข้อความกำกับทุกสีและรองรับจอแคบ ไม่เพิ่ม Database หรือข้อมูล Ticket
+
+- [x] ตรวจ Chrome ผ่าน LAN ทั้ง TH/EN ที่ 375/768/1024/1280/1440px: ลำดับสี/ข้อความ/ตำแหน่ง, axe contrast และ overflow ผ่าน; ภาพใน `screenshots/ticket-impact/`
+- [x] typecheck/lint/57 tests/build ผ่าน
+- [x] audit สะอาด 26 routes × 4 widths, Prettier และ diff check ผ่าน; อัปเดต design/content/Product UI docs; ไม่มี commit/push/deploy
+
+### เปิด Dev ให้ดูจากมือถือผ่าน LAN (2026-11-13, runtime only)
+
+เจ้าของขอใช้ IP สำหรับดู Dev ในมือถือ ตรวจ Wi-Fi ของเครื่องรันเว็บพบ `192.168.1.119`
+จึงเปิด `http://192.168.1.119:5173` พร้อมคง `localhost:5173` เดิม ใช้ helper ที่ Git ignore
+ใน `.esi-admin/dev/lan-proxy.mjs` รับเฉพาะ IP เครื่องและ subnet Wi-Fi นี้ ตรวจ Host/Origin
+ก่อนส่ง HTTP/WebSocket เข้า localhost; คง session/CSRF และ PHP/Database profile เดิม
+ไม่ได้แก้ source ของ auth หรือเพิ่มกฎ Firewall (ตรวจพบกฎ Node เดิมอนุญาตอยู่แล้ว)
+
+- [x] HTTP หน้าเว็บ/ฟอร์ม/session 200, anonymous protected API 401, private files 404 และ Origin อื่น 403
+- [x] Chrome ขนาดมือถือ 375px ผ่าน LAN: หน้าเว็บ/ฟอร์มไม่ล้น, Admin กลับ Login ตามเดิม, Vite HMR WebSocket เชื่อมต่อ และไม่มี page errors
+- [x] รัน localhost Vite + Chaiyo PHP profile เดิม + LAN helper ค้างไว้; helper ต้องเริ่มใหม่เมื่อปิด process และต้องตรวจ IP ใหม่หาก DHCP เปลี่ยน
+
+### ปรับ Admin Ticket เป็น Product UI (2026-11-12, D67)
+
+เจ้าของให้ทำหน้าจอแบบ Product เพื่อไม่ต้องแก้โครง/ข้อความซ้ำ จึงถอดคำอธิบายโครงหน้า/รอเชื่อมข้อมูล
+และปุ่มเปิด preview ออกจากหน้าจอ ใช้ยอดนับจาก collection เดียวกับรายการ, ตัวกรองจริง/แบ่งหน้า,
+empty/no-results/loading/error/not-found states และรายละเอียดตามรหัส Ticket พร้อมขยายรูปใน modal
+สัญญา data provider แยกจาก UI; ค่าเริ่มต้นยังเป็น collection ว่างแบบอ่านอย่างเดียว ไม่มี Ticket สมมติ
+และยังไม่เพิ่ม Database/API ตามข้อกำหนดเดิมของเจ้าของ ส่วนแก้ไข/บันทึกจะแสดงเมื่อ provider มีสิทธิ์เขียนจริงเท่านั้น
+
+- [x] Chrome ตรวจ TH/EN ที่ 375/768/1024/1440px: empty/populated list, filter/status cards/แบ่งหน้า, รายละเอียด/ขยายรูป/Escape/คืน focus, บันทึกสำเร็จ/ผิดพลาดเก็บค่าร่าง/ยืนยันก่อนออก, loading/error/retry/read-only, axe และ overflow ผ่าน โดยใช้ provider QA แยกจาก product; anonymous ต้อง Login และไม่มี Ticket API/write
+- [x] typecheck/lint/Prettier/57 tests/build ผ่าน; audit รอบสุดท้ายสะอาด 26 routes × 4 widths; ปรับเอกสารเป็น Product UI, ตรวจภาพจริงใน `screenshots/admin-ticket-product/`, ไม่มีข้อมูล QA ใน dist และไม่แก้ server/database; ยังไม่ commit/push/deploy
+
+### โครงหน้า Admin Service Ticket (2026-11-12, D66)
+
+เจ้าของให้ทำหน้า Service Ticket โดยเฉพาะใน Admin และระบุ “ทำโครงก่อน ยังไม่ต้องทำ Database”
+จึงเพิ่มหน้ารายการ `/admin-portal-update/service-tickets` และโครงหน้ารายละเอียด `/preview`
+พร้อมเมนูใน Admin เดิม ใช้ Login เดิม ไม่เพิ่ม schema/API/repository สำหรับ Ticket หรือเชื่อมฟอร์มลูกค้าเข้าระบบรับเรื่อง
+รายการว่างและจำนวนเป็นขีดรอข้อมูล ไม่มี Ticket/ประวัติ/ผู้รับผิดชอบสมมติ; controls สำหรับบันทึกยัง disabled
+ตัวกรองเป็นโครง UI ที่เปลี่ยน URL เท่านั้น ปุ่มเปิดฟอร์มลูกค้า/ดูโครงรายละเอียด/กลับรายการใช้งานได้ TH/EN
+
+- [x] เพิ่มเมนู/หน้ารายการ/โครงรายละเอียดใต้ AdminAuthLayout และคงการป้องกันเดิม
+- [x] Chrome ตรวจ TH/EN ที่ 375/768/1024/1440px: list/detail, Apply/Clear รวมค่าร่างก่อน Apply, refresh, การสลับภาษา, disabled controls และไม่มี Ticket API/write; anonymous เข้าหน้า Login เดิม, editor ไม่ได้เมนู Audit เพิ่ม; axe/overflow ผ่าน
+- [x] typecheck/lint/Prettier/52 tests/build ผ่าน และ audit สะอาด 26 routes × 4 widths รวมสองหน้าใหม่ขณะ Login ด้วยฐาน auth ทดสอบเดิม; ไม่มีการแก้ server/database หรือ schema Ticket
+- [x] ภาพจริง `screenshots/admin-tickets/`; ขอบเขตและงานถัดไปใน `docs/admin-service-ticket-structure.md`; ยังไม่ commit/push/deploy
+
+### แนบรูปภาพใน Service Ticket preview (2026-11-12, D65)
+
+เจ้าของให้เพิ่มช่องแนบรูปในหน้าแจ้งปัญหา ต่อจาก D64 ที่ยังเป็น UI ใน Dev เท่านั้น
+เลือก JPG/PNG/WebP รวมสูงสุด 5 รูป รูปละไม่เกิน 5 MB พร้อม thumbnail/ชื่อไฟล์/ลบรูป
+แสดงภาพชุดเดิมในหน้าตรวจทานและคงไว้เมื่อกลับไปแก้ไข ตรวจชนิด/ขนาด/จำนวนและเปิดภาพได้จริง
+เก็บ File/blob URL ใน browser memory เท่านั้น ไม่มี upload/API/อีเมลหรือการบันทึก; คืน blob URLs เมื่อลบ/ออกจากหน้า
+
+- [x] เพิ่ม picker/preview/review TH/EN และกำหนด limits ใน data แยกจาก Admin
+- [x] Chrome ตรวจ TH/EN ที่ 375/768/1024/1440px: เลือกหลายรูป/ลบ/เลือกซ้ำ, ปฏิเสธไฟล์ผิดชนิด/เกินขนาด/เปิดไม่ได้/เกินจำนวนโดยรักษารูปเดิม, review-edit แสดงรูปเดิม, keyboard picker/axe/overflow ผ่าน; คืน blob URLs เมื่อออกจากหน้า ไม่มี upload/storage และกลับเข้าฟอร์มแล้วว่าง
+- [x] typecheck/lint/Prettier/52 tests/build ผ่าน และ audit สะอาด 24 routes × 4 widths; รอบแรกอ่าน contrast หน้า Solutions ระหว่าง animation จึงตรวจซ้ำผ่านโดยไม่แก้หน้าเดิมหรือปิดกฎ; ภาพจริงใน `screenshots/ticket-attachments/`; ยังไม่ commit/push/deploy
+
+### หน้า Service Ticket สำหรับตรวจฟอร์มใน Dev (2026-11-12, D64)
+
+**D64:** เจ้าของให้ปุ่มแจ้งปัญหาไปหน้าใหม่และเริ่ม Service Ticket; เมื่อถามขอบเขต เจ้าของเลือก
+“ทำหน้าฟอร์มใน Dev ให้ตรวจดูก่อน” จึงเพิ่ม `/service-ticket` และเชื่อมปุ่มเดิมด้วย React Router
+รอบนี้เป็น UI preview: ข้อมูลผู้ติดต่อ/หน้างาน, ระบบจาก service data, ผลกระทบ, หัวข้อและรายละเอียด
+มี required/email validation และหน้าตรวจทาน/กลับไปแก้ไข โดยไม่ส่ง API/อีเมล ไม่บันทึกลงเครื่องหรือฐานข้อมูล
+ปุ่มส่งจริงยัง disabled และมีคำอธิบายสถานะ preview; ไม่เพิ่ม endpoint/backend หรือแก้ schema/Hosting
+UI copy/fields ใหม่เป็น draft ให้เจ้าของตรวจ ปิดการ index และยังไม่เพิ่มใน sitemap จนกว่าจะพร้อมใช้งาน
+
+- [x] เชื่อมปุ่มแคปซูลเดิมไปหน้าใหม่ พร้อม form/review TH/EN และข้อมูลติดต่อ ESI เดิม
+- [x] Chrome ตรวจ TH/EN ที่ 375/768/1024/1440px: ปุ่มแบนเนอร์เข้า route ใหม่, required/email validation, review/edit รักษาข้อมูล, สลับภาษาโดยข้อมูลไม่หาย, focus และ axe หน้า review ผ่าน; ไม่มี overflow/page error และไม่มีการส่งข้อมูลจากฟอร์ม; reload แล้วค่ากลับว่าง
+- [x] typecheck/lint/Prettier/52 tests/build ผ่าน และ audit สะอาด 24 routes × 4 widths รวมหน้าใหม่; noindex ไม่ค้างเมื่อกลับ Contact
+- [x] ภาพ form/review desktop/mobile ใน `screenshots/service-ticket/`; ขอบเขตและงานถัดไปใน `docs/service-ticket-preview.md`; ยังไม่ commit/push/deploy
+
+### ปุ่มแจ้งปัญหาในแบนเนอร์ (2026-11-12, D63)
+
+เจ้าของให้เปลี่ยนสีเมื่อแตะ/กด: เปิดสถานะ hover (`esi-secondary`) และ active (`esi-navy`)
+โดยใช้ native button ที่ยังไม่ผูก URL แทน disabled เพื่อให้ตอบสนองต่อ mouse/touch/keyboard ได้
+คงทรงแคปซูลในกรอบเดิม; กดยังไม่เปลี่ยนหน้า ไม่ submit และไม่เรียก API ระหว่างรอ URL
+
+- [x] Chrome ตรวจ TH/EN ที่ 375/768/1024/1440px: cursor เป็น pointer, hover เป็น esi-secondary, mouse/touch/Space press เป็น esi-navy และคืนสีปกติเมื่อปล่อย, ทรงแคปซูลพอดีกรอบ; ไม่มี navigation/overflow/page error ระหว่างรอ URL
+- [x] typecheck/lint/52 tests/build ผ่าน และ audit สะอาด 23 routes × 4 widths; ภาพขยาย idle/hover/pressed ใน `screenshots/ticket-button/`; ยังไม่ commit/push/deploy
+
+เจ้าของชี้ว่าปุ่มเหลี่ยมทับกรอบวงรี จึงแก้เฉพาะปุ่มที่ซ้อนในภาพให้เป็นทรงแคปซูล
+และลดขนาดให้เว้นขอบภายในกรอบเดิม; Primary Button ใต้ภาพบนมือถือใช้รูปแบบปกติของเว็บ
+
+- [x] ตรวจภาพขยายระยะขอบและทรงแคปซูลบน desktop/tablet พร้อม mobile และมาตรฐานโปรเจกต์ผ่านตามผลล่าสุดด้านบน
+
+เจ้าของเปลี่ยนจาก Text Button เป็น Primary Button ล่าสุด: ใช้พื้น `esi-blue` ข้อความสีขาว
+และ chevron ตาม shared Button ทั้ง desktop/mobile โดยยัง disabled ระหว่างรอ URL
+
+- [x] Chrome ตรวจ Primary Button ทั้ง TH/EN ที่ 375/767/768/1024/1440px: พื้น esi-blue พร้อม chevron, ตำแหน่งถูกต้อง label ไม่ล้น และ disabled ระหว่างรอ URL; typecheck/lint/Prettier/52 tests/build ผ่าน และ audit สะอาด 23 routes × 4 widths; อัปเดต screenshot แล้ว
+
+เจ้าของปรับเป็น Text Button: เหลือข้อความอย่างเดียว ไม่มีไอคอนลูกศร พื้นหลังหรือกรอบของปุ่ม HTML
+ทั้ง desktop/mobile; ช่องวงรีเดิมเป็นส่วนหนึ่งของ PNG จึงคงภาพต้นฉบับ และยัง disabled ระหว่างรอ URL
+
+- [x] Chrome ตรวจ TH/EN ที่ 375/767/768/1024/1440px: Text Button ไม่มี icon/background/border ของ HTML, ตำแหน่งถูกต้องและ disabled ระหว่างรอ URL; typecheck/lint/Prettier/52 tests/build ผ่าน และ audit สะอาด 23 routes × 4 widths; อัปเดต screenshot แล้ว
+
+**D63:** เจ้าของให้ใส่ปุ่มในช่องวงรีว่างของแบนเนอร์ Service Ticket และระบุให้ใส่ปุ่มก่อนเพราะยังไม่มี URL
+จึงวางปุ่ม “แจ้งปัญหา” / “Report an issue” ทับช่องเดิมตั้งแต่ `md`; จอเล็กใช้ปุ่มเต็มความกว้างใต้ภาพ
+เพื่อให้อ่านและแตะได้สะดวก ใช้ disabled button ขณะ URL ใน `src/data/contact.ts` ว่าง โดยไม่สร้างปลายทางสมมติ
+เมื่อได้ URL ให้ใส่ใน data เพื่อเปลี่ยนเป็นลิงก์ได้; คง PNG ต้นฉบับเดิม เป็นส่วนต่อเนื่องจาก D62
+
+- [x] เพิ่ม shared banner component, ปุ่ม TH/EN และ URL placeholder ที่ยังไม่เปิดให้กด
+- [x] Chrome ตรวจ TH/EN ที่ 375/767/768/1024/1440px: มีปุ่มที่มองเห็นเพียงหนึ่งปุ่ม, อยู่กลางช่องวงรีตั้งแต่ md/อยู่ใต้ภาพบนจอเล็ก, ปุ่ม disabled ไม่มี href เมื่อ URL ว่าง, label ไม่ล้นและไม่มี page error; ภาพจริงใน `screenshots/ticket-button/`
+- [x] typecheck/lint/Prettier/52 tests/build ผ่าน และ audit สะอาด 23 routes × 4 widths; ยังไม่ commit/push/deploy
+
+### แบนเนอร์ ESI Service Ticket หน้า Contact (2026-11-12, D62)
+
+**D62:** เจ้าของให้วางแบนเนอร์ที่แนบใต้ Hero หน้า Contact ก่อนข้อมูลติดต่อและแผนที่ตามลูกศร
+ใช้ PNG ต้นฉบับ 2172×724 ที่ `/images/contact/esi-service-ticket.png` แสดงเต็มความกว้าง Container
+และสัดส่วนเดิมโดยไม่ตัดภาพ ไม่เพิ่มข้อความ/ปุ่ม/ลิงก์ในภาพ; metadata และ alt TH/EN อยู่ใน `src/data/contact.ts`
+
+- [x] วางภาพก่อน contact/map พร้อม Reveal และ responsive sizing
+- [x] Chrome ตรวจ TH/EN ที่ 375/768/1024/1440px: ภาพต้นฉบับ 2172×724 อยู่ระหว่าง Hero กับ contact/map, สัดส่วน 3:1 ไม่ถูกตัด ไม่มี overflow/page error; SHA-256 ตรงกับไฟล์แนบ
+- [x] typecheck/lint/52 tests/build ผ่าน และ audit สะอาด 23 routes × 4 widths (axe WCAG 2 A/AA); ภาพจริง `screenshots/contact-banner/contact-th-1440.png` และ `contact-th-375.png`; ยังไม่ commit/push/deploy
+
 ### โลโก้พาร์ทเนอร์เลื่อนไปทางขวา (2026-11-12, D61)
 
 **D61:** เจ้าของขอให้ส่วน Brand Partners ในหน้าแรกเลื่อนไปทางขวาช้า ๆ อย่างต่อเนื่องเพื่อโชว์ครบทุกแบรนด์

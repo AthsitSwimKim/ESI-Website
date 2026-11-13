@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ClipboardList, LogOut } from 'lucide-react'
+import { ClipboardList, LogOut, Ticket } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 
 import { useT } from '@/i18n'
@@ -39,10 +39,29 @@ export function AdminAccountMenu({
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <Link
+        to="/admin-portal-update/service-tickets"
+        aria-current={
+          location.pathname === '/admin-portal-update/service-tickets' ? 'page' : undefined
+        }
+        aria-disabled={disabled || undefined}
+        onClick={(event) => {
+          if (disabled) event.preventDefault()
+        }}
+        className={cn(
+          'inline-flex min-h-11 items-center gap-2 rounded-sm px-1 text-sm font-semibold text-esi-blue hover:underline',
+          disabled && 'cursor-not-allowed opacity-50',
+        )}
+      >
+        <Ticket size={16} aria-hidden />
+        {t('adminTickets.name')}
+      </Link>
       {auth.user?.role === 'admin' && (
         <Link
           to="/admin-portal-update/audit-logs"
-          aria-current={location.pathname === '/admin-portal-update/audit-logs' ? 'page' : undefined}
+          aria-current={
+            location.pathname === '/admin-portal-update/audit-logs' ? 'page' : undefined
+          }
           aria-disabled={disabled || undefined}
           onClick={(event) => {
             if (disabled) event.preventDefault()

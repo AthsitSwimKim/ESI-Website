@@ -73,7 +73,10 @@ export function ImageViewer({
       >
         <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
           <div className="flex shrink-0 items-center justify-between gap-4 border-b border-esi-border px-4 py-2 sm:px-5">
-            <p id={captionId} className="text-sm leading-relaxed font-medium text-esi-navy">
+            <p
+              id={captionId}
+              className="min-w-0 text-sm leading-relaxed font-medium [overflow-wrap:anywhere] text-esi-navy"
+            >
               {caption}
             </p>
             <button

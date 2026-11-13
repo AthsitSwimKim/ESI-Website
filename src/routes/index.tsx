@@ -50,6 +50,35 @@ export const router = createBrowserRouter([
           import('@/pages/AdminAuditLogPage').then((m) => ({ Component: m.AdminAuditLogPage })),
       },
       {
+        path: 'service-tickets',
+        lazy: () =>
+          import('@/pages/AdminServiceTicketsPage').then((m) => ({
+            Component: m.AdminServiceTicketsPage,
+          })),
+      },
+      {
+        path: 'service-tickets/preview',
+        loader: () => replace('/admin-portal-update/service-tickets'),
+      },
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: 'service-tickets/example',
+              lazy: () =>
+                import('@/pages/AdminServiceTicketExamplePage').then((m) => ({
+                  Component: m.AdminServiceTicketExamplePage,
+                })),
+            },
+          ]
+        : []),
+      {
+        path: 'service-tickets/:ticketId',
+        lazy: () =>
+          import('@/pages/AdminServiceTicketDetailPage').then((m) => ({
+            Component: m.AdminServiceTicketDetailPage,
+          })),
+      },
+      {
         path: 'preview',
         element: <RootLayout />,
         children: [
@@ -101,6 +130,12 @@ export const router = createBrowserRouter([
         path: 'contact',
         handle: hideCta,
         lazy: () => import('@/pages/ContactPage').then((m) => ({ Component: m.ContactPage })),
+      },
+      {
+        path: 'service-ticket',
+        handle: hideCta,
+        lazy: () =>
+          import('@/pages/ServiceTicketPage').then((m) => ({ Component: m.ServiceTicketPage })),
       },
       { path: '*', loader: notFound },
     ],
