@@ -20,6 +20,37 @@ const hideCta: RouteHandle = { hideCta: true }
 /** Routes exactly as spec §9. Home is eager; every other page is code-split. */
 export const router = createBrowserRouter([
   {
+    path: '/service-ticket/track',
+    HydrateFallback: PageSkeleton,
+    children: [
+      {
+        index: true,
+        lazy: () =>
+          import('@/pages/CustomerTicketLivePage').then((m) => ({
+            Component: m.CustomerTicketLivePage,
+          })),
+      },
+      ...(import.meta.env.DEV
+        ? [
+            {
+              path: 'example',
+              lazy: () =>
+                import('@/pages/CustomerTicketExamplePage').then((m) => ({
+                  Component: m.CustomerTicketExamplePage,
+                })),
+            },
+          ]
+        : []),
+      {
+        path: ':ticketRef',
+        lazy: () =>
+          import('@/pages/CustomerTicketLivePage').then((m) => ({
+            Component: m.CustomerTicketLivePage,
+          })),
+      },
+    ],
+  },
+  {
     path: '/admin-portal-update',
     HydrateFallback: PageSkeleton,
     lazy: () =>
@@ -52,8 +83,8 @@ export const router = createBrowserRouter([
       {
         path: 'service-tickets',
         lazy: () =>
-          import('@/pages/AdminServiceTicketsPage').then((m) => ({
-            Component: m.AdminServiceTicketsPage,
+          import('@/pages/AdminServiceTicketsLivePage').then((m) => ({
+            Component: m.AdminServiceTicketsLivePage,
           })),
       },
       {
@@ -74,8 +105,8 @@ export const router = createBrowserRouter([
       {
         path: 'service-tickets/:ticketId',
         lazy: () =>
-          import('@/pages/AdminServiceTicketDetailPage').then((m) => ({
-            Component: m.AdminServiceTicketDetailPage,
+          import('@/pages/AdminServiceTicketLiveDetailPage').then((m) => ({
+            Component: m.AdminServiceTicketLiveDetailPage,
           })),
       },
       {

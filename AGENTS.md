@@ -41,6 +41,18 @@ Run `npm run test:production` against the extracted ZIP with isolated local SQL 
 The Admin page entry is `/admin-portal-update/` (D60); retired `/admin` page routes return
 404 without a redirect. API endpoints remain `/api/admin/*` with server-side authentication.
 Send only changed deployment files for updates when a verified baseline is available.
+The owner approved the complete Service Ticket backend and seven additive tables in
+`esithcom_website` (D74, 2026-11-16). PHP now provides intake, private image storage,
+scoped customer sessions, public chat, Admin management and ticket history. See
+`database/service-ticket-backend.md` and `database/service-ticket-installation.md`.
+The hosted tables are installed; this does not imply deployment of application files.
+The owner requested new-ticket email alerts for the ESI team on 2026-12-03. On Hosting,
+PHP attempts delivery after saving a new Ticket when SMTP is enabled in the private config.
+Customer emails remain deferred. See `database/chaiyo-production.md` for SMTP setup.
+Use `npm run test:tickets` and Product browser QA for Ticket changes; all QA databases
+remain local and isolated. Do not put test tickets in Chaiyo. Dev with the Chaiyo profile
+stores SQL remotely and images locally; transfer private files together with their SQL
+metadata before using those Dev-created records on Hosting.
 If another request implies server behavior beyond this scope,
 explain the constraint and offer the static alternative (`mailto:`, an embed, or static data).
 

@@ -3,13 +3,21 @@ import type { ReactNode } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { AdminTicketShell } from '@/components/admin/AdminTicketShell'
 import { AdminTicketManagement } from '@/components/admin/AdminTicketManagement'
+import { AdminTicketDraftProvider } from '@/components/admin/AdminTicketDraftProvider'
+import { AdminTicketReply } from '@/components/admin/AdminTicketReply'
+import { CustomerTicketConversation } from '@/components/customer/CustomerTicketConversation'
 import { AdminTicketStatusBadge } from '@/components/admin/AdminTicketStatusBadge'
 import { AdminTicketImpactBadge } from '@/components/admin/AdminTicketImpactBadge'
 import { Button } from '@/components/ui/Button'
 import { ImageViewer } from '@/components/ui/ImageViewer'
 import { Reveal } from '@/components/ui/Reveal'
 import { SectionTitle } from '@/components/ui/SectionTitle'
-import { adminTicketDetailSections, type AdminTicketEntry } from '@/data/adminServiceTickets'
+import {
+  adminTicketDetailSections,
+  adminTicketEventLabels,
+  adminTicketStatuses,
+  type AdminTicketEntry,
+} from '@/data/adminServiceTickets'
 import { services } from '@/data/services'
 import { ticketContactFields, ticketImpactOptions } from '@/data/serviceTicket'
 import { useT } from '@/i18n'
@@ -44,7 +52,7 @@ function TicketEntries({
   entries: readonly AdminTicketEntry[]
   empty: string
 }) {
-  const { lang } = useT()
+  const { lang, t } = useT()
   return entries.length ? (
     <ol className="space-y-5">
       {entries.map((entry) => (
@@ -52,8 +60,46 @@ function TicketEntries({
           <p className="text-sm font-semibold text-esi-navy">{entry.author}</p>
           <p className="mt-1 text-xs text-esi-muted">{formatTicketTime(entry.createdAt, lang)}</p>
           <p className="mt-3 [overflow-wrap:anywhere] whitespace-pre-wrap text-esi-text">
-            {entry.body}
+            {entry.type
+              ? t(
+                  adminTicketEventLabels[entry.type as keyof typeof adminTicketEventLabels] ||
+                    'adminTickets.activityUpdated',
+                )
+              : entry.body}
           </p>
+          {entry.details?.status && (
+            <p className="mt-2 text-sm text-esi-muted">
+              {t('adminTickets.status')}:{' '}
+              {t(
+                adminTicketStatuses.find((item) => item.value === entry.details!.status!.before)
+                  ?.label || 'adminTickets.statusNew',
+              )}{' '}
+              →{' '}
+              {t(
+                adminTicketStatuses.find((item) => item.value === entry.details!.status!.after)
+                  ?.label || 'adminTickets.statusNew',
+              )}
+            </p>
+          )}
+          {entry.details?.impact && (
+            <p className="mt-2 text-sm text-esi-muted">
+              {t('serviceTicket.impact')}:{' '}
+              {t(
+                ticketImpactOptions.find((item) => item.value === entry.details!.impact!.before)
+                  ?.label || 'serviceTicket.impactQuestion',
+              )}{' '}
+              →{' '}
+              {t(
+                ticketImpactOptions.find((item) => item.value === entry.details!.impact!.after)
+                  ?.label || 'serviceTicket.impactQuestion',
+              )}
+            </p>
+          )}
+          {entry.details?.reason && (
+            <p className="mt-2 text-sm [overflow-wrap:anywhere] whitespace-pre-wrap text-esi-muted">
+              {entry.details.reason}
+            </p>
+          )}
         </li>
       ))}
     </ol>
@@ -63,7 +109,16 @@ function TicketEntries({
 }
 
 /** Product detail view; records and write permissions are supplied by the workspace. */
-export function AdminServiceTicketDetailPage({
+export function AdminServiceTicketDetailPage(
+  props: { recordId?: string; notice?: ReactNode } = {},
+) {
+  return (
+    <AdminTicketDraftProvider>
+      <AdminTicketDetailContent {...props} />
+    </AdminTicketDraftProvider>
+  )
+}
+function AdminTicketDetailContent({
   recordId,
   notice,
 }: { recordId?: string; notice?: ReactNode } = {}) {
@@ -121,13 +176,35 @@ export function AdminServiceTicketDetailPage({
           </section>
         ) : (
           <>
+            {(workspace.accessLost || workspace.stale) && (
+              <div role="status" className={`${panel} mb-4`}>
+                <p className="text-sm text-esi-blue">
+                  {t(
+                    workspace.accessLost
+                      ? 'adminTickets.accessLostDraft'
+                      : 'customerTicket.refreshFailed',
+                  )}
+                </p>
+                {workspace.retry && (
+                  <Button
+                    type="button"
+                    onClick={workspace.retry}
+                    size="sm"
+                    variant="outline"
+                    className="mt-3 cursor-pointer"
+                  >
+                    {t('admin.retry')}
+                  </Button>
+                )}
+              </div>
+            )}
             <section className={`${panel} mb-4`} aria-labelledby="ticket-summary-title">
-              <div className="flex flex-wrap items-start justify-between gap-5">
+              <div className="flex flex-col items-start justify-between gap-5 sm:flex-row">
                 <SectionTitle
                   id="ticket-summary-title"
                   title={ticket.subject || missing}
                   spacing="none"
-                  className="min-w-0 flex-1 [overflow-wrap:anywhere]"
+                  className="w-full min-w-0 [overflow-wrap:anywhere] sm:flex-1"
                 />
                 <div className="flex flex-wrap gap-2">
                   <AdminTicketStatusBadge status={ticket.status} />
@@ -165,6 +242,15 @@ export function AdminServiceTicketDetailPage({
             </nav>
             <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
               <div className="min-w-0 space-y-6">
+                {ticket.messages && (
+                  <CustomerTicketConversation
+                    key={ticket.id}
+                    ticket={{ messages: ticket.messages }}
+                    viewer="team"
+                  >
+                    <AdminTicketReply key={ticket.id} ticket={ticket} />
+                  </CustomerTicketConversation>
+                )}
                 <section className={panel} aria-labelledby="ticket-admin-issue">
                   <SectionTitle
                     id="ticket-admin-issue"

@@ -162,7 +162,7 @@ export function AdminAuthLayout() {
         to={adminLoginPath(location.pathname + location.search + location.hash, expired)}
       />
     )
-  else content = <Outlet />
+  else content = <Outlet key={user.id} />
 
   return <AdminAuthContext value={value}>{content}</AdminAuthContext>
 }

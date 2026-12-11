@@ -1,5 +1,16 @@
 # Service Ticket form preview — D64 (2026-11-12)
 
+**D75 update:** the owner removed the customer tracking example button from the intake
+screen. The form now exposes the actual request flow only; the direct Dev-only example
+route remains available for QA. Email work remains deferred.
+
+**D74 update (2026-11-16):** real PHP/SQL intake is now implemented and the seven hosted
+Ticket tables are installed. Submit after review sends the original images, keeps an
+idempotent request key on retries, and shows the saved reference only after server success.
+Email is explicitly disabled for now. See
+[current backend operations](../database/service-ticket-backend.md). The notes below are
+the historical D64/D65 preview, superseded by D74 for live submission behavior.
+
 The owner selected **form UI in Dev for review first**. The Contact banner links to
 `/service-ticket` through React Router. This is a public form preview, not a working
 ticket intake system. No PHP endpoint, database schema, SMTP connection or Hosting
@@ -29,6 +40,10 @@ public form to ticket intake. See `admin-service-ticket-structure.md`.
 - The preview page is `noindex, nofollow` and is not added to the public sitemap.
 
 ## Next work after owner review
+
+D72 adds a separate [customer tracking/reply UI](customer-service-ticket-preview.md), with
+a labelled Dev-only example linked from this form. It does not enable this form's Submit
+request button or connect the form to any ticket data source.
 
 Confirm fields, validation rules, image limits, the recipient/workflow and whether to
 build real intake in Dev. Persistence, anti-spam controls, staff access, ticket status,

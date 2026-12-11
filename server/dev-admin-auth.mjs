@@ -160,6 +160,73 @@ function privateDevPath(url, root) {
   )
 }
 
+/** Preserve multipart bytes and private image responses; never expose the bridge secret. */
+async function proxyTicketRequest(root, request, response) {
+  assertLocalRequest(request)
+  if (!['GET', 'POST'].includes(request.method)) throw new AdminAuthError('METHOD_NOT_ALLOWED', 405)
+  const config = await readBridge(root)
+  const max = 28 * 1024 * 1024
+  let body
+  if (request.method === 'POST') {
+    const contentType = request.headers['content-type'] ?? ''
+    if (!/^(application\/json\b|multipart\/form-data\s*;)/i.test(contentType))
+      throw new AdminAuthError('INVALID_REQUEST', 400)
+    if (Number(request.headers['content-length'] ?? 0) > max)
+      throw new AdminAuthError('TOO_LARGE', 413)
+    const chunks = []
+    let length = 0
+    for await (const chunk of request) {
+      length += chunk.length
+      if (length > max) throw new AdminAuthError('TOO_LARGE', 413)
+      chunks.push(chunk)
+    }
+    body = Buffer.concat(chunks)
+  }
+  let upstream
+  try {
+    const incoming = new URL(request.url, 'http://localhost')
+    // Only the path/query is caller supplied; an absolute-form request cannot change the upstream host.
+    upstream = await fetch(new URL(incoming.pathname + incoming.search, config.endpoint), {
+      method: request.method,
+      headers: {
+        ...(request.headers['content-type']
+          ? { 'Content-Type': request.headers['content-type'] }
+          : {}),
+        ...(request.headers.origin ? { Origin: request.headers.origin } : {}),
+        Cookie: request.headers.cookie ?? '',
+        'X-ESI-CSRF': request.headers['x-esi-csrf'] ?? '',
+      },
+      body,
+      redirect: 'error',
+      signal: AbortSignal.timeout(30000),
+    })
+    const type = upstream.headers.get('content-type') ?? ''
+    if (!/^(application\/json|image\/(jpeg|png|webp))(?:;|$)/i.test(type))
+      throw new Error('Invalid ticket response')
+    const chunks = []
+    let length = 0
+    for await (const chunk of upstream.body) {
+      length += chunk.length
+      if (length > 32 * 1024 * 1024) throw new Error('Oversize ticket response')
+      chunks.push(Buffer.from(chunk))
+    }
+    const cookies = upstream.headers.getSetCookie()
+    if (cookies.length) response.setHeader('Set-Cookie', cookies)
+    response.statusCode = upstream.status
+    response.setHeader('Content-Type', type)
+    response.setHeader('Cache-Control', 'private, no-store, max-age=0')
+    response.setHeader('X-Content-Type-Options', 'nosniff')
+    response.setHeader('Referrer-Policy', 'no-referrer')
+    for (const header of ['retry-after', 'allow', 'content-disposition']) {
+      const value = upstream.headers.get(header)
+      if (value) response.setHeader(header, value)
+    }
+    response.end(Buffer.concat(chunks))
+  } catch {
+    throw new AdminAuthError('TICKET_UNAVAILABLE', 503)
+  }
+}
+
 /** Dev-only proxy, and a guard against accidentally serving local credentials as Vite files. */
 export function devAdminAuthPlugin() {
   return {
@@ -187,6 +254,20 @@ export function devAdminAuthPlugin() {
         if (privateDevPath(request.url ?? '/', server.config.root))
           return sendJson(response, 404, { error: 'NOT_FOUND' })
         const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
+        if (
+          pathname.startsWith('/api/service-ticket/') ||
+          pathname === '/api/admin/service-tickets' ||
+          pathname.startsWith('/api/admin/service-tickets/')
+        ) {
+          try {
+            await proxyTicketRequest(server.config.root, request, response)
+          } catch (error) {
+            sendJson(response, error instanceof AdminAuthError ? error.status : 503, {
+              error: error instanceof AdminAuthError ? error.code : 'TICKET_UNAVAILABLE',
+            })
+          }
+          return
+        }
         if (pathname === '/api/admin/audit-events')
           return sendJson(response, 404, { error: 'NOT_FOUND' })
         const auditList = pathname === '/api/admin/audit-logs'

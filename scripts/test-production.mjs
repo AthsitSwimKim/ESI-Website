@@ -82,7 +82,9 @@ try {
   )
   check(
     !(await files(extracted)).some((f) =>
-      /(?:config\.php|state\.json|connection\.json|credentials)/.test(path.relative(extracted, f)),
+      /(?:config\.php|ticket-mail\.php|state\.json|connection\.json|credentials)/.test(
+        path.relative(extracted, f),
+      ),
     ),
     'release ZIP contains no live config, state or credentials',
   )
@@ -116,8 +118,19 @@ try {
   const configuration = originalConfig
     .replace("'environment' => 'development'", "'environment' => 'production'")
     .replace("'cookie_secure' => false", "'cookie_secure' => true")
+    .replace(/\];\s*$/, "    'ticket_team_email' => 'team@example.test',\n];\n")
     .replace(/'private_directory' => '[^']*'/, "'private_directory' => __DIR__ . '/data'")
+    .replace(
+      /'ticket_storage_directory' => '[^']*'/,
+      "'ticket_storage_directory' => __DIR__ . '/data/tickets'",
+    )
   await writeFile(path.join(privateRoot, 'config.php'), configuration)
+  await writeFile(
+    path.join(privateRoot, 'ticket-mail.php'),
+    `<?php return ['enabled'=>true,'host'=>'127.0.0.1','port'=>1,'encryption'=>'starttls',
+        'username'=>'sender@example.test','password'=>'isolated-test','from_email'=>'sender@example.test',
+        'from_name'=>'Isolated test','team_recipients'=>['team@example.test'],'deliver_from_utc'=>'2020-01-01 00:00:00'];`,
+  )
   const cert = path.join(directory, 'cert.pem'),
     key = path.join(directory, 'key.pem')
   command('C:/Program Files/Git/usr/bin/openssl.exe', [
@@ -159,7 +172,17 @@ readfile($_SERVER['DOCUMENT_ROOT'] . '/index.html');
   }
   php = spawn(
     runtime.php,
-    ['-c', runtime.phpIni, '-S', `127.0.0.1:${phpPort}`, '-t', web, router],
+    [
+      '-c',
+      runtime.phpIni,
+      '-d',
+      'disable_functions=mail',
+      '-S',
+      `127.0.0.1:${phpPort}`,
+      '-t',
+      web,
+      router,
+    ],
     { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] },
   )
   let phpErrors = ''
@@ -212,6 +235,8 @@ readfile($_SERVER['DOCUMENT_ROOT'] . '/index.html');
       route,
       {
         body,
+        multipart = false,
+        attachments = [],
         headers = {},
         method = body === undefined ? 'GET' : 'POST',
         csrf = true,
@@ -219,7 +244,33 @@ readfile($_SERVER['DOCUMENT_ROOT'] . '/index.html');
         raw = false,
       } = {},
     ) {
-      const bytes = body === undefined ? undefined : JSON.stringify(body)
+      let bytes = body === undefined ? undefined : JSON.stringify(body)
+      let contentType = 'application/json'
+      if (multipart) {
+        const boundary = 'esi-production-test-' + randomBytes(12).toString('hex')
+        contentType = 'multipart/form-data; boundary=' + boundary
+        const chunks = [
+          Buffer.from(
+            '--' +
+              boundary +
+              '\r\nContent-Disposition: form-data; name="payload"\r\n\r\n' +
+              JSON.stringify(body) +
+              '\r\n',
+          ),
+        ]
+        for (const attachment of attachments)
+          chunks.push(
+            Buffer.from(
+              '--' +
+                boundary +
+                '\r\nContent-Disposition: form-data; name="images[]"; filename="QA-camera.webp"\r\nContent-Type: image/webp\r\n\r\n',
+            ),
+            attachment,
+            Buffer.from('\r\n'),
+          )
+        chunks.push(Buffer.from('--' + boundary + '--\r\n'))
+        bytes = Buffer.concat(chunks)
+      }
       const response = await new Promise((resolve, reject) => {
         const request = https.request(
           origin + route,
@@ -233,7 +284,7 @@ readfile($_SERVER['DOCUMENT_ROOT'] . '/index.html');
                 ? { Cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; ') }
                 : {}),
               ...(bytes
-                ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(bytes) }
+                ? { 'Content-Type': contentType, 'Content-Length': Buffer.byteLength(bytes) }
                 : {}),
               ...(csrf && this.csrf ? { 'X-ESI-CSRF': this.csrf } : {}),
               'X-ESI-Admin': '1',
@@ -349,6 +400,220 @@ readfile($_SERVER['DOCUMENT_ROOT'] . '/index.html');
       .toString()
       .startsWith('2'),
     'foreign Origin denied',
+  )
+  // Production Ticket paths use the extracted PHP, real multipart and Secure scoped cookies.
+  const ticketCustomer = new Client(),
+    ticketOutsider = new Client()
+  check(
+    (await ticketOutsider.request('/api/admin/service-tickets')).status === 401,
+    'production Ticket admin denies anonymous',
+  )
+  check(
+    (await ticketOutsider.request('/api/service-ticket/customer/ST-2026-000001')).status === 401,
+    'Ticket number alone reveals no customer data',
+  )
+  check(
+    (await fetch(`http://127.0.0.1:${phpPort}/api/service-ticket/session`)).status === 403,
+    'production Ticket denies plain HTTP',
+  )
+  await ticketCustomer.request('/api/service-ticket/session')
+  const cameraBytes = await readFile(
+    path.join(root, 'public/images/solutions/cctv-security-1.webp'),
+  )
+  const ticketDraft = {
+    name: 'Isolated release customer',
+    company: 'Release test example',
+    email: 'release-ticket@example.test',
+    phone: '0000000000',
+    site: '',
+    system: 'cctv-security',
+    impact: 'partial',
+    subject: 'Release package Ticket test',
+    details: 'Real multipart release validation',
+    requestKey: randomUUID(),
+  }
+  check(
+    (
+      await ticketCustomer.request('/api/service-ticket/intake', {
+        body: ticketDraft,
+        multipart: true,
+        attachments: [cameraBytes],
+        csrf: false,
+      })
+    ).status === 403,
+    'production intake requires anonymous CSRF',
+  )
+  const intake = await ticketCustomer.request('/api/service-ticket/intake', {
+    body: ticketDraft,
+    multipart: true,
+    attachments: [cameraBytes],
+  })
+  check(
+    intake.status === 201 && intake.data.reference && intake.data.notification === 'disabled',
+    'production creates Ticket without claiming email sent',
+  )
+  const duplicateIntake = await ticketCustomer.request('/api/service-ticket/intake', {
+    body: ticketDraft,
+    multipart: true,
+    attachments: [cameraBytes],
+  })
+  check(
+    duplicateIntake.data.reference === intake.data.reference,
+    'production intake retry idempotent',
+  )
+  const ticketList = (await client.request('/api/admin/service-tickets')).data
+  const ticketSummary = ticketList.tickets.find((t) => t.number === intake.data.reference)
+  check(
+    !!ticketSummary && ticketSummary.messages.length === 0 && ticketSummary.activity.length === 0,
+    'production collection returns summaries without per-Ticket history',
+  )
+  const ticket = (await client.request('/api/admin/service-tickets/' + ticketSummary.id)).data
+    .ticket
+  check(
+    !!ticket && ticket.images.length === 1 && ticket.emailState === 'disabled',
+    'extracted Admin reads SQL Ticket and private images',
+  )
+  const retryMail = '/api/admin/service-tickets/' + ticket.id + '/retry-team-mail'
+  check(
+    ticket.teamMail?.state === 'pending' && ticket.teamMail.canRetry === true,
+    'production web mail failure leaves the committed ticket and a retryable notice',
+  )
+  check(
+    (await ticketOutsider.request(retryMail, { body: {} })).status === 401,
+    'anonymous users cannot retry team notifications',
+  )
+  check(
+    (await client.request(retryMail, { body: {}, csrf: false })).status === 403,
+    'notification retry requires Admin CSRF',
+  )
+  const retryNotice = await client.request(retryMail, { body: {} })
+  check(
+    retryNotice.status === 200 && retryNotice.data.teamMail?.state === 'pending',
+    'Admin can retry an alert while the test SMTP relay is unavailable',
+  )
+  const staffUpdate = await client.request('/api/admin/service-tickets/' + ticket.id, {
+    body: {
+      lockVersion: ticket.lockVersion,
+      status: 'waiting_customer',
+      assigneeId: null,
+      publicReply: 'Please send an additional picture.',
+      internalNote: 'PRIVATE-PRODUCTION-TICKET-NOTE',
+      requestKey: randomUUID(),
+    },
+    multipart: true,
+  })
+  check(
+    staffUpdate.status === 200 && staffUpdate.data.ticket.messages.length === 1,
+    'extracted team reply/internal note work',
+  )
+  const grant = await client.request('/api/admin/service-tickets/' + ticket.id + '/access-link', {
+    body: { requestKey: randomUUID() },
+  })
+  check(
+    grant.status === 200 && /^[A-Za-z0-9_-]{43}$/.test(grant.data.token),
+    'production Admin issues explicit one-use access grant',
+  )
+  check(
+    (await ticketCustomer.request('/api/service-ticket/access')).status === 405,
+    'GET never consumes access grant',
+  )
+  const exchanged = await ticketCustomer.request('/api/service-ticket/access', {
+    body: { token: grant.data.token },
+  })
+  check(
+    exchanged.status === 200 && exchanged.data.reference === intake.data.reference,
+    'production customer explicit POST exchanges grant',
+  )
+  check(
+    exchanged.headers['set-cookie'].some(
+      (cookie) =>
+        /secure/i.test(cookie) &&
+        /httponly/i.test(cookie) &&
+        /samesite=lax/i.test(cookie) &&
+        cookie.includes('path=/api/service-ticket/customer/' + intake.data.reference) &&
+        !/;\s*domain=/i.test(cookie),
+    ),
+    'customer cookie Secure HttpOnly host-only SameSite=Lax and per-Ticket path',
+  )
+  await ticketCustomer.request('/api/service-ticket/session')
+  check(
+    (
+      await ticketCustomer.request('/api/service-ticket/access', {
+        body: { token: grant.data.token },
+      })
+    ).status === 401,
+    'production consumed link cannot be replayed',
+  )
+  const customerBase = '/api/service-ticket/customer/' + intake.data.reference
+  await ticketCustomer.request(customerBase + '/session')
+  const customerTicket = (await ticketCustomer.request(customerBase)).data.ticket
+  check(
+    customerTicket.messages.length === 1 &&
+      !JSON.stringify(customerTicket).includes('PRIVATE-PRODUCTION-TICKET-NOTE') &&
+      !('lockVersion' in customerTicket),
+    'production customer DTO excludes internal content/version',
+  )
+  const privateImage = await ticketCustomer.request(customerTicket.images[0].url, { raw: true })
+  check(
+    privateImage.status === 200 &&
+      hash(privateImage.bytes) === hash(cameraBytes) &&
+      privateImage.headers['cache-control'].includes('no-store'),
+    'production private image checksum and cache policy',
+  )
+  check(
+    (await ticketOutsider.request(customerTicket.images[0].url, { raw: true })).status === 401,
+    'production private image denied without scoped bearer',
+  )
+  const customerReply = await ticketCustomer.request(customerBase + '/replies', {
+    body: { body: 'Additional customer information', requestKey: randomUUID() },
+    multipart: true,
+    attachments: [cameraBytes],
+  })
+  check(
+    customerReply.status === 200 &&
+      customerReply.data.ticket.status === 'in_progress' &&
+      customerReply.data.ticket.messages.length === 2,
+    'production customer reply and attachment update status atomically',
+  )
+  const latest = (await client.request('/api/admin/service-tickets/' + ticket.id)).data.ticket
+  const closeTicket = await client.request('/api/admin/service-tickets/' + ticket.id, {
+    body: {
+      lockVersion: latest.lockVersion,
+      status: 'closed',
+      assigneeId: null,
+      publicReply: 'Issue resolved in isolated release test.',
+      requestKey: randomUUID(),
+    },
+    multipart: true,
+  })
+  check(
+    closeTicket.status === 200 && closeTicket.data.ticket.status === 'closed',
+    'production closes with public resolution',
+  )
+  check(
+    (
+      await ticketCustomer.request(customerBase + '/replies', {
+        body: { body: 'Blocked after close', requestKey: randomUUID() },
+        multipart: true,
+      })
+    ).status === 409,
+    'production closed Ticket rejects later customer write',
+  )
+  check(
+    (
+      await client.request('/api/admin/service-tickets/' + ticket.id + '/revoke-access', {
+        body: { requestKey: randomUUID() },
+      })
+    ).status === 200,
+    'production Admin revokes customer access',
+  )
+  check(
+    (await ticketCustomer.request(customerBase)).status === 401,
+    'production revoked session cannot read Ticket',
+  )
+  check(
+    (await files(path.join(privateRoot, 'data/tickets/files'))).length === 2,
+    'Ticket originals stay in extracted private data folder',
   )
   const workspace = (await client.request('/api/admin/projects')).data
   const project = {
@@ -546,6 +811,24 @@ if ($argv[1] === 'restore') $pdo->exec('RENAME TABLE admin_events_test_paused TO
   check(
     result.status === 200 && !result.data.projects.some((p) => p.id === project.id),
     'delete removes draft',
+  )
+  await writeFile(
+    path.join(privateRoot, 'ticket-mail.php'),
+    `<?php return ['enabled'=>true,'transport'=>'local','from_email'=>'ticket-qa@esi-th.com',
+        'from_name'=>'Isolated test','team_recipients'=>['ticket-qa@esi-th.com'],'deliver_from_utc'=>'2020-01-01 00:00:00'];`,
+  )
+  const localMailIntake = new Client()
+  await localMailIntake.request('/api/service-ticket/session')
+  const localMailTicket = await localMailIntake.request('/api/service-ticket/intake', {
+    body: { ...ticketDraft, requestKey: randomUUID() },
+    multipart: true,
+  })
+  check(localMailTicket.status === 201, 'local mail unavailability does not block a Ticket')
+  const localMailTicketId = String(Number(localMailTicket.data.reference.split('-').at(-1)))
+  const localMailDetail = await client.request(`/api/admin/service-tickets/${localMailTicketId}`)
+  check(
+    localMailDetail.data.ticket?.teamMail?.canRetry === true,
+    'local company profile sets the queue recipient independently of the previous SMTP recipient',
   )
   const savedCookies = new Map(client.cookies)
   check(

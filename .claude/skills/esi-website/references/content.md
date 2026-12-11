@@ -100,6 +100,16 @@ are captioned as examples. This data is never added to the live collection or pr
 bundle. All labels/actions/notices use both dictionaries; ordinary detail copy also gains
 section-navigation, image-count and read-only site labels.
 
+✏️ D72 customer tracking/reply labels are under `customerTicket` in both dictionaries.
+The Dev-only `src/data/customerTicketExample.ts` provides explicitly labelled EXAMPLE-001
+contact/company/team messages and the existing Company Profile CCTV diagram. It imports
+no Admin ticket/private notes. The customer DTO contains only public content; Last public
+update does not derive from internal activity. Draft notices state that example messages
+and images reset on reload, without claiming delivery to staff or email notifications.
+D73 adds TH/EN chat placeholders, keyboard help and Latest messages labels. The sample
+thread includes the existing original report as a customer bubble, then the team reply;
+no additional customer records, staff responses or delivery/read indicators are fabricated.
+
 Main (`mainNav`): Home `/` · About `/about` · Solutions `/solutions` (children = the six solutions) ·
 Industries `/industries` · Projects `/projects` · Contact `/contact`.
 Header and mobile drawer use `headerNav` = main nav **without Contact** — the **Contact ESI**
@@ -292,10 +302,10 @@ Form: **none** (spec §35 recommends mailto for the frontend-only scope).
 
 ## 13. SEO (`src/data/seo.ts`)
 
-- Site title ✅: `ESI | Industrial System Integration Thailand`
-- Site description ✅: `Engineering System Integration Co., Ltd. provides industrial communication, network, security and system integration solutions.`
-- Page title pattern: `<Page> | ESI` (Home uses the site title). OG image: `/images/og-cover.jpg` (1200×630, navy + logo + tagline — generate in Phase 8).
-- Per-page descriptions ✏️: derive from the page lead/intro copy above, ≤ 160 characters.
+- Home title: `Industrial System Integrator in Thailand | ESI` / `บริษัทติดตั้งระบบสื่อสารอุตสาหกรรมในไทย | ESI`.
+- Home and the Solutions overview use the titles and descriptions in `src/data/seo.ts`. Each solution has its own localized SEO fields in `src/data/services.ts`.
+- Page title pattern: `<Page> | ESI`. The Solutions pages target “Thailand” in English and “ไทย” in Thai. The Open Graph image is `/og-cover.jpg`.
+- Brand references use the supplied partner names and the service-to-brand associations in `src/data/services.ts`.
 
 ## 14. Thai UI strings (`src/i18n/th.ts`) ✏️
 

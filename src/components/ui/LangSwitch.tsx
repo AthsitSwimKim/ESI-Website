@@ -1,3 +1,6 @@
+import { useLocation, useNavigate } from 'react-router-dom'
+
+import { getUrlLanguage, isLocalizedSeoPath } from '@/data/seo'
 import { useT } from '@/i18n'
 import { cn } from '@/lib/utils'
 import type { Lang } from '@/types'
@@ -7,6 +10,26 @@ const LANGS: Lang[] = ['th', 'en']
 /** Header "TH | EN" toggle (spec §11). Persisted by LangProvider. */
 export function LangSwitch({ className, size = 'sm' }: { className?: string; size?: 'sm' | 'md' }) {
   const { lang, setLang, t } = useT()
+  const { pathname, search, hash } = useLocation()
+  const navigate = useNavigate()
+
+  function chooseLanguage(code: Lang) {
+    setLang(code)
+    const localized = isLocalizedSeoPath(pathname)
+    if (!localized && !getUrlLanguage(search)) return
+
+    const params = new URLSearchParams(search)
+    if (code === 'th' && localized) params.set('lang', 'th')
+    else params.delete('lang')
+    const nextSearch = params.size ? `?${params}` : ''
+    if (nextSearch !== search) {
+      void navigate(
+        { pathname, search: nextSearch, hash },
+        { replace: true, preventScrollReset: true },
+      )
+    }
+  }
+
   return (
     <div
       role="group"
@@ -22,7 +45,7 @@ export function LangSwitch({ className, size = 'sm' }: { className?: string; siz
           {i > 0 && <span aria-hidden className="mx-2.5 h-3.5 w-px bg-esi-border" />}
           <button
             type="button"
-            onClick={() => setLang(code)}
+            onClick={() => chooseLanguage(code)}
             aria-pressed={lang === code}
             lang={code}
             className={cn(

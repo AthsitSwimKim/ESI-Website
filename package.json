@@ -23,6 +23,8 @@
     "test": "vitest run",
     "test:auth": "node scripts/test-dev-auth.mjs",
     "test:chaiyo": "node --test scripts/test-chaiyo-auth.mjs",
+    "test:tickets": "node scripts/test-ticket-schema.mjs && node scripts/test-ticket-backend.mjs && node scripts/test-service-ticket-http.mjs",
+    "test:tickets:ui": "node scripts/test-ticket-product.mjs",
     "test:watch": "vitest",
     "sitemap": "node scripts/sitemap.mjs",
     "audit": "node scripts/audit.mjs"

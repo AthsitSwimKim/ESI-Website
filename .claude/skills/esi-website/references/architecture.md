@@ -362,6 +362,14 @@ Baseline after Phase 3: 86 / 100 / 100 / 92.
 
 ## 13. Verification before calling anything done
 
+D74 adds the approved PHP/PDO Service Ticket backend. The seven additive MySQL tables
+are installed in Chaiyo; local Dev/audit/tests initialize the same schema in isolated SQL.
+Public intake, Admin management, public messages/internal notes and per-ticket customer
+sessions use PHP APIs. Attachments stay outside the web root and require authorization on
+every read. Email is explicitly deferred (private config only). See
+`database/service-ticket-backend.md` for deployment, access policy and SQL/file backups.
+Run `npm run test:tickets`, Product browser QA and `npm run test:production` for Ticket changes.
+
 ```bash
 npm run typecheck && npm run lint && npm run build
 ```

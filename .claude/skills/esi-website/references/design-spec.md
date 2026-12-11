@@ -546,6 +546,24 @@ staff and history are explicitly marked; its images reuse owner-supplied CCTV re
 It supports local status/assignment/note edits and reset for review. The live collection
 remains empty, and the example route/data/module are excluded from production builds.
 
+D72 adds a customer-only workspace at `/service-ticket/track` and `/:ticketRef`, with an
+ESI logo/header, language switch, support contacts and a safe access-required default.
+A Dev-only `/example` uses a clearly labelled public sample and a status/reset toolbar.
+Keep status/subject at the top and the public conversation/reply composer as the main
+column. Ticket metadata is a 300px sidebar from `lg`, stacked on mobile. Use existing
+impact tokens, flat white cards and Kanit italic section titles. Show the original report
+and initial images below the conversation. D73 uses Messenger-style white incoming bubbles
+on the left and ESI-blue customer bubbles on the right, with author and timestamp outside.
+Rounded bubbles, image thumbnails and pill/circular composer controls are an owner-requested
+exception within this chat; other sections keep the brand's small radii. The 360px mobile /
+420px larger-screen thread scrolls internally above a compact composer. Keep a reading
+position for incoming messages, offer Latest messages, and follow own replies. No simulated
+presence, typing or read receipts. Enter sends with a fine pointer, Shift+Enter adds a line;
+touch Enter adds a line, and IME must not submit. No linear progress percentage or
+response-time promise. Closed/read-only tickets retain visible drafts. Submitted images
+open the shared modal; errors keep drafts/images. Access/loading/error/expired states use
+ordinary product copy. See `docs/customer-service-ticket-preview.md`; no backend is added.
+
 ---
 
 ## 6. Motion spec

@@ -18,7 +18,7 @@ export function HomePage() {
   const { l } = useT()
   return (
     <>
-      <Seo title={l(seo.siteTitle)} path="/" />
+      <Seo title={l(seo.siteTitle)} path="/" localized={{ brandIds: homeBrandIds }} />
       <HeroSection />
       <SolutionsSection />
       <AboutSection />

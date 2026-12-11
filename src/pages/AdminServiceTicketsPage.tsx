@@ -152,19 +152,9 @@ export function AdminServiceTicketsPage() {
       title={t('adminTickets.title')}
       path="/admin-portal-update/service-tickets"
       action={
-        <>
-          {import.meta.env.DEV && (
-            <Button
-              to="/admin-portal-update/service-tickets/example"
-              state={{ ticketListSearch: params.toString() }}
-            >
-              {t('adminTickets.openExample')}
-            </Button>
-          )}
-          <Button to="/service-ticket" variant="outline">
-            {t('adminTickets.publicForm')}
-          </Button>
-        </>
+        <Button to="/service-ticket" variant="outline">
+          {t('adminTickets.publicForm')}
+        </Button>
       }
     >
       <Reveal immediate delay={0.1}>

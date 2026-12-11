@@ -39,9 +39,10 @@ export function SolutionDetailPage() {
   return (
     <>
       <Seo
-        title={pageTitle(name)}
-        description={l(service.description).slice(0, 160)}
+        title={pageTitle(l(service.seo.title))}
+        description={l(service.seo.description)}
         path={`/solutions/${service.slug}`}
+        localized={{ brandIds: service.brandIds }}
       />
       <PageHero
         title={name}

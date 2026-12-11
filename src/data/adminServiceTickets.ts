@@ -1,3 +1,5 @@
+import type { CustomerTicketMessage, CustomerTicketReplyDraft } from '@/data/customerTicket'
+
 /** Admin Ticket UI definitions. Records are supplied by the workspace, never fabricated. */
 export const adminTicketStatuses = [
   { value: 'new', label: 'adminTickets.statusNew' },
@@ -48,7 +50,22 @@ export interface AdminTicketEntry {
   author: string
   body: string
   createdAt: string
+  type?: string
+  details?: {
+    status?: { before: string; after: string }
+    impact?: { before: string; after: string }
+    reason?: string
+  }
 }
+export const adminTicketEventLabels = {
+  created: 'adminTickets.activityCreated',
+  updated: 'adminTickets.activityUpdated',
+  customer_replied: 'adminTickets.activityReplied',
+  access_link_created: 'adminTickets.activityLinkCreated',
+  access_revoked: 'adminTickets.activityAccessRevoked',
+  access_link_requested: 'adminTickets.activityLinkRequested',
+  access_verified: 'adminTickets.activityVerified',
+} as const
 export interface AdminTicket {
   id: string
   number: string
@@ -63,9 +80,24 @@ export interface AdminTicket {
   images: AdminTicketImage[]
   notes: AdminTicketEntry[]
   activity: AdminTicketEntry[]
+  lockVersion?: number
+  messages?: readonly CustomerTicketMessage[]
+  emailState?: string
+  notificationState?: string
+  teamMail?: AdminTicketTeamMail | null
+}
+export interface AdminTicketTeamMail {
+  state: 'pending' | 'processing' | 'accepted' | 'failed'
+  canRetry: boolean
 }
 export interface AdminTicketUpdate {
   status: AdminTicketStatus
   assigneeId: string | null
   note: string
+  impact?: string
+  publicReply?: string
+  reason?: string
+  images?: CustomerTicketReplyDraft['images']
+  lockVersion?: number
+  requestKey?: string
 }

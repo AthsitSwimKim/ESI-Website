@@ -2,7 +2,10 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { refreshPublishedProjects } from './lib/publishedProjects'
+import { captureTicketAccessToken } from './lib/ticketAccess'
 import './styles/index.css'
+
+captureTicketAccessToken()
 
 if (import.meta.hot) {
   const refreshPublished = () => {

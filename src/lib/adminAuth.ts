@@ -1,3 +1,5 @@
+import { endAdminTicketDraftSession, retainAdminTicketDrafts } from '@/lib/adminTicketDraftMemory'
+
 export interface AdminUser {
   id: number
   username: string
@@ -133,13 +135,26 @@ async function authRequest(path: string, body?: unknown): Promise<AdminSession> 
 
 export const adminAuthApi = {
   session(): Promise<AdminSession> {
-    sessionRequest ??= authRequest('session').finally(() => {
-      sessionRequest = undefined
-    })
+    sessionRequest ??= authRequest('session')
+      .then((session) => {
+        if (session.user) retainAdminTicketDrafts(session.user.id)
+        return session
+      })
+      .finally(() => {
+        sessionRequest = undefined
+      })
     return sessionRequest
   },
-  login: (username: string, password: string) => authRequest('login', { username, password }),
-  logout: () => authRequest('logout', {}),
+  login: async (username: string, password: string) => {
+    const session = await authRequest('login', { username, password })
+    if (session.user) retainAdminTicketDrafts(session.user.id)
+    return session
+  },
+  logout: async () => {
+    const session = await authRequest('logout', {})
+    endAdminTicketDraftSession()
+    return session
+  },
 }
 
 export async function requireAdminCsrfToken(): Promise<string> {

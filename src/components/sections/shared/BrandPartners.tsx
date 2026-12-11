@@ -4,7 +4,7 @@ import { BrandMarquee } from '@/components/sections/shared/BrandMarquee'
 import { Container } from '@/components/ui/Container'
 import { Reveal } from '@/components/ui/Reveal'
 import { SectionTitle } from '@/components/ui/SectionTitle'
-import { brandPartners } from '@/data/profileAssets'
+import { getBrandPartners } from '@/data/partners'
 import { useT } from '@/i18n'
 import { useReducedMotionPreference } from '@/lib/useReducedMotionPreference'
 import { cn } from '@/lib/utils'
@@ -28,9 +28,7 @@ export function BrandPartners({
   const { t } = useT()
   const reduceMotion = useReducedMotionPreference()
   const animate = marquee && !reduceMotion
-  const brands = ids
-    ? ids.flatMap((key) => brandPartners.filter((brand) => brand.id === key))
-    : brandPartners
+  const brands = getBrandPartners(ids)
   if (!brands.length) return null
 
   return (

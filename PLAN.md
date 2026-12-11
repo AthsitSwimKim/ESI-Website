@@ -1,5 +1,119 @@
 # แผนพัฒนาเว็บไซต์ ESI — Corporate Website Redesign
 
+### SEO ระบบสื่อสารอุตสาหกรรมและแบรนด์พาร์ทเนอร์ (2026-12-08)
+
+- [x] ปรับ SEO title และ description ของ Home, Solutions และหน้ารายละเอียดทั้ง 7 บริการให้ใช้ “ไทย” และ “Thailand” ตามภาษาของหน้า
+- [x] เพิ่ม URL `?lang=th` สำหรับหน้า SEO ทั้ง 9 หน้า พร้อม canonical, `hreflang` และ sitemap ให้เข้าฉบับภาษาไทยได้โดยตรง
+- [x] อ้างอิงแบรนด์พาร์ทเนอร์ทั้ง 51 แบรนด์ในข้อมูล `WebPage` ของ Home และ Solutions ส่วนหน้ารายละเอียดดึงแบรนด์ตามบริการจากชุดเดียวกับที่แสดงบนหน้า
+- [x] Typecheck, lint, build และ unit tests 72 รายการผ่าน ตรวจ Chrome จากไฟล์ build ทั้ง 18 หน้าภาษา ตรวจ sitemap 9 URL ภาษาไทย และทดสอบสลับภาษาโดยคง query และ anchor
+- [x] `npm run audit` ผ่าน 30 routes × 4 ขนาดจอ รวม axe WCAG 2 A/AA
+- [x] สร้าง `ESI-SEO-Update.zip` สำหรับ Chaiyo 55 ไฟล์ เทียบ index assets และ sitemap เดิมกับเว็บจริงแล้วตรง ตรวจ overlay ตรงกับ full build, seed เปลี่ยนเฉพาะ `sitemapBase` และ `test:production` ผ่าน 1,444 checks ในฐานทดสอบแยก
+
+### เปลี่ยนกล่องอีเมล Service Ticket เป็นบัญชีบริษัท (2026-12-08)
+
+- [x] เปลี่ยนผู้ส่งและผู้รับเป็น `esi-support@esi-th.com` บน Chaiyo ผ่าน Sendmail ของโฮสต์ หลังตรวจพบใบรับรอง SMTP ของ Plesk หมดอายุ
+- [x] ยืนยันอีเมลจากค่าจริงในกล่องเข้า Roundcube และตรวจ API รับแจ้งปัญหาบน Chaiyo โดยไม่สร้าง Ticket ทดสอบ
+
+### อีเมลแจ้งเตือน Ticket ใหม่สำหรับทีม ESI (2026-12-03)
+
+- [x] เพิ่ม CLI worker สำหรับแจ้ง Ticket ใหม่ไปยังอีเมลทีมที่ตั้งไว้ พร้อม retry และเวลาเริ่มส่ง
+- [x] เตรียมค่า Gmail ผู้ส่งและผู้รับในไฟล์ส่วนตัวของเครื่อง
+- [x] Gmail SMTP รับอีเมลทดสอบหนึ่งฉบับหลังกรอก App Password แล้ว
+- [x] ตรวจ Plesk แล้วแพ็กเกจไม่มีสิทธิ์ Scheduler management เจ้าของให้ส่งจาก PHP หลังบันทึก Ticket
+- [x] ยืนยันว่า Chaiyo ใช้รุ่นส่งอีเมลแบบไม่ใช้ Cron ตรวจฟอร์มใน Chrome ถึงหน้าตรวจทาน และ Gmail SMTP รับอีเมลทดสอบจาก PHP บนโฮสต์แล้ว โดยไม่สร้าง Ticket ทดสอบในฐานจริง
+- [x] แก้กรณีเวลา PHP นำเวลาฐานข้อมูล การส่งครั้งแรกหลังบันทึก Ticket เริ่มได้ทันที และการลองซ้ำใช้เวลาฐานข้อมูล ทดสอบด้วยคิวจำลองที่เวลาส่งอยู่ในอนาคต ก่อนอัปเดต `TicketTeamMail.php` บน Chaiyo และยืนยันว่า Gmail SMTP รับแจ้งเตือนรายการเดิมในการส่ง 1 ครั้ง
+
+### ถอดปุ่มตัวอย่าง Ticket ออกจากหน้าจอใช้งาน (2026-11-17, D75)
+
+เจ้าของให้เอาปุ่ม “ดู Ticket ตัวอย่าง” ใน Admin และ “ดูตัวอย่างหน้าติดตาม Ticket”
+ในฟอร์มลูกค้าออก เพื่อให้หน้าจอ Dev เป็นหน้าจอใช้งานจริงสำหรับเตรียมขึ้น Hosting
+คงลิงก์ฟอร์มแจ้งปัญหาจริงและคำแนะนำกรอกข้อมูล; route ตัวอย่างยังเป็น Dev-only สำหรับ QA
+เรื่องอีเมลพักไว้ตามคำสั่งเดิม ไม่เพิ่ม/เปิดระบบส่งเมลในงานนี้
+
+- [x] typecheck/lint/72 tests/build ผ่าน; audit สะอาด 30 routes × 4 widths; หน้าฟอร์ม TH/EN 375/1440px ไม่เหลือลิงก์ตัวอย่างและไม่ล้นจอ ตรวจภาพใน screenshots/ticket-entry-actions; diff/Prettier ผ่าน ไม่เปลี่ยน backend/Database/ระบบอีเมล
+- [x] สร้าง Hosting ZIP และ ESI-Service-Ticket-Update.zip ใหม่จาก D75; update 70 ไฟล์ ขนาด 1,843,679 bytes ตรวจ baseline overlay ตรง full release ทุกไฟล์; extracted production 1,414 checks ผ่าน ไม่รวม config/data/uploads จริง
+
+### Service Ticket Backend และ Database จริง (2026-11-16, D74)
+
+เจ้าของอนุมัติ Backend แบบ Product และสร้างตารางใน `esithcom_website` ตามแบบ D71
+ใช้ PHP/PDO/MySQL 5.5, 7 ตารางแยกจาก Admin/project เดิม พร้อม intake, ข้อความ public/
+บันทึกภายใน, รูปส่วนตัว, event receipts, grants/session เฉพาะ Ticket และ notification outbox
+SMTP ให้เตรียมไฟล์ตั้งค่าไว้ก่อนเท่านั้น ยังไม่ทำการส่งอีเมล ใช้ Admin สร้างลิงก์ลูกค้าเองได้
+ลิงก์ใช้ครั้งเดียว 24 ชม., session สูงสุด 7 วัน/idle 24 ชม., editor เฉพาะเรื่องที่มอบหมาย
+ปิดเรื่องอ่านได้/เปิดกลับต้องมีเหตุผล, เลข ST-YYYY-globalID ไม่รีเซ็ตรายปี; ค่าร่าง/ข้อมูล
+ไม่สูญหายจาก retry หรือ conflict และไม่มีการลดสิทธิ์เพื่อให้ทดสอบผ่าน
+
+- [x] Schema 7 ตารางสร้างจริงใน Hosting แล้ว ตรวจ all zero หลัง migration/โครงสร้างเดิมไม่เปลี่ยน; journal `20261116-090845-f224682b363db3bb`; local schema/FK/partial/resume/drift 26 checks ผ่าน ไม่มี seed/account/grant เปลี่ยน
+- [x] Domain/concurrency/commit-outcome tests และ HTTP จริงในฐานแยกผ่าน; ตรวจ CSRF/Origin/scopes/private-image/internal-note/duplicate/stale-version/closed/revoke; ไม่มี QA data ลง Chaiyo
+- [x] Dev Chaiyo PHP เริ่มใหม่พร้อม GD/fileinfo, multipart limit และ storage ส่วนตัว; LAN handshake 200/unauthorized protected APIs 401 แบบ read-only; เตรียม private mail config disabled ไม่อยู่ Git/ZIP
+- [x] ตรวจรับ 17 พ.ย. 2026: Product browser 45 checks ลูกค้า→Admin→ลิงก์→แชท/รูป/สถานะ, unknown-response retry ทั้ง polling/คำสั่งขนาน/กลับ Login พร้อม File, expiry/ค่าร่าง, conflict recovery, discard ข้าม Ticket และ Logout ล้าง RAM; TH/EN 375/768/1440px axe/overflow และภาพจริงผ่าน ไม่มี QA data ลง Hosting
+- [x] typecheck/lint สะอาด, 72 unit tests/build:chaiyo ผ่าน; schema 26/domain 70/HTTP 104, auth 190+232/Chaiyo 9 ผ่าน; full audit สะอาด 30 routes × 4 widths; ZIP production ที่แตกแล้วผ่าน 1,414 checks
+- [x] เอกสาร/ภาพ/Prettier/diff check ครบ; สร้าง ESI-Service-Ticket-Update.zip เฉพาะ 70 ไฟล์ใหม่/เปลี่ยน ขนาด 1,843,614 bytes เทียบ verified D60 baseline แล้ว overlay ตรง full release ทุกไฟล์ ไม่มี config/data/uploads จริง; ไม่ commit/push/deploy application files
+- [x] ตรวจ schema Hosting ซ้ำแบบ read-only installed ครบ 7 ตารางตรง SHA256 เดิม; เปิด Dev background ต่อเนื่องที่ 192.168.1.166:5173 และเตรียม private mail config disabled ตามคำสั่ง
+
+### บทสนทนาแบบ Messenger ในหน้าลูกค้า (2026-11-16, D73)
+
+เจ้าของให้ปรับบทสนทนาให้น่าใช้แบบแชท: ทีมงานฟองสีขาวซ้าย ลูกค้าฟองสีน้ำเงิน ESI ขวา
+ชื่อ/เวลาอยู่นอกฟอง รูปแนบขยายได้; viewport ประวัติ 360/420px เลื่อนภายใน พร้อมปุ่ม
+ข้อความล่าสุดและคงตำแหน่งเมื่อย้อนอ่าน ช่องพิมพ์ด้านล่างยืดตามข้อความสูงสุด 144px
+มีปุ่มแนบรูป/ส่งทรงกลม ภาพย่อและลบก่อนส่ง; keyboard Enter ส่ง, Shift+Enter ขึ้นบรรทัด
+ส่วน touch ใช้ Enter ขึ้นบรรทัดและปุ่มส่ง; IME ไม่ส่งระหว่างประกอบคำ
+คง validation/ค่าร่าง/สถานะปิด/double-submit guard และคืน focus ช่องพิมพ์หลังส่ง
+ใช้ข้อมูลตัวอย่างเดิมแสดง original report เป็นข้อความลูกค้า ไม่เพิ่ม Database/API/realtime
+หรือ online/typing/read receipts สมมติ และไม่เปลี่ยนหน้าตาส่วนอื่นของเว็บไซต์
+
+- [x] typecheck/lint/59 tests/build ผ่าน; audit สะอาด 30 routes × 4 widths ด้วย auth database ทดสอบเดิม ไม่มี schema Service Ticket
+- [x] Chrome TH/EN 375/768/1024/1280/1440px: รูป/ค่าร่าง/closed+reopen/error+retry/axe/overflow ผ่าน; chat alignment/scroll/รับข้อความขณะอ่านย้อนหลัง/ข้อความล่าสุด/Enter/Shift+Enter/IME/touch/autosize/focus ผ่าน และตรวจภาพมือถือ/iPad/Desktop
+- [x] reset/draft guard และ production ไม่มีตัวอย่างผ่าน; เอกสาร/Prettier/diff check ผ่าน เปิดหน้าตัวอย่างให้เจ้าของดู ยังไม่ commit/push/deploy
+
+### หน้าลูกค้าติดตาม Ticket และตอบกลับใน Dev (2026-11-16, D72)
+
+เจ้าของให้ทำหน้าติดตาม/ดูสถานะ/ตอบทีมงานก่อน เพิ่ม customer workspace แยกจาก Admin
+ที่ `/service-ticket/track` และ `/:ticketRef`; เมื่อยังไม่มี authorized provider จะแสดง
+access-required โดยไม่เปิดข้อมูลจากหมายเลข Ticket อย่างเดียว ไม่เพิ่ม session/API ฝั่งลูกค้า
+Dev มี `/service-ticket/track/example` และปุ่มเปิดจากฟอร์มแจ้งปัญหา ให้ตรวจหน้าจอและทดลอง
+ข้อความ/รูปได้ใน memory พร้อมระบุข้อมูลตัวอย่างชัดเจน; ตัวอย่างไม่รวมใน production build
+
+หน้าใหม่มีสถานะ/คำอธิบาย, public conversation, reply composer, ข้อมูล Ticket และเรื่องเดิม
+ใช้ customer DTO/data แยก ไม่ส่ง/แสดง internal notes, staff IDs, audit หรือ credential metadata
+รองรับรูป 5 รูป×5 MB, ส่งเฉพาะรูป, ขยายรูป, error เก็บค่าร่าง, double-submit guard,
+language/navigation/reset protection และ closed แบบอ่านอย่างเดียวพร้อมคงค่าร่างที่มีอยู่
+แก้ preview image IDs เป็น counter เพื่อใช้ HTTP LAN ได้ และแยกเจ้าของ blob URLs ของข้อความ
+ออกจาก composer เพื่อให้รูปหลังส่งยังเปิดได้และถูกคืนเมื่อออกจากหน้า
+
+- [x] Chrome ผ่าน LAN ทั้ง TH/EN ที่ 375/768/1024/1280/1440px: status/thread/reply/image-only, URL ownership/modal/focus/cleanup, invalid-file handling, draft/language/closed+reopen, error+retry, access/data states, axe/overflow; ไม่มี API calls ของหน้าตัวอย่าง และ public form เดิมแนบรูปผ่าน LAN ได้
+- [x] typecheck/lint/59 tests/build ผ่าน; audit สะอาด 30 routes × 4 widths ด้วย auth database ทดสอบเดิม ไม่มี schema Service Ticket; production ไม่มี example module/data
+- [x] reset เตือนก่อนทิ้ง draft/รูป, ยกเลิกแล้วยังอยู่, โหลดใหม่ล้างคำตอบ/รูปและคืนสถานะตัวอย่าง; เอกสาร/Prettier/diff ผ่านและไม่แก้ server/database; เปิดตัวอย่างให้เจ้าของตรวจ ยังไม่ commit/push/deploy/สร้าง Database Service Ticket/ส่งอีเมลจริง
+
+### ยกเลิกข้อเสนอปุ่ม Chatbot และ Ollama Cloud (2026-11-13)
+
+**สถานะ: ยกเลิกตามคำสั่งเจ้าของ** เนื่องจากกังวลพื้นที่ Chaiyo Hosting
+ภาพที่แนบระบุใช้ 506.4 MB จาก 1 GB หยุดงาน Chatbot ทั้ง UI/API/การติดตั้งโมเดล
+ยังไม่มี widget หรือ chat endpoint ใน source ของเว็บไซต์ ไม่ได้ดาวน์โหลดโมเดลหรือ deploy
+เก็บ mockup ในเครื่องไว้เป็นประวัติเท่านั้น รายละเอียดด้านล่างเป็นผลการสำรวจเดิม ไม่ใช่งานรอทำ
+การเรียก Cloud API ไม่ต้องเก็บไฟล์โมเดลบน Chaiyo; ไม่เปลี่ยนคำสั่งยกเลิกของเจ้าของ
+
+เจ้าของต้องการปุ่ม Chatbot มุมขวาล่าง ใช้ภาพหุ่นยนต์ที่แนบมา และเลือก Ollama Cloud
+แบบ API key จัดทำตัวอย่างแยกที่ `screenshots/chatbot-preview/preview.html` พร้อมภาพ
+Desktop/mobile เพื่อพิจารณาหน้าตาก่อน ยังไม่เพิ่ม widget ลง source ของเว็บไซต์หรือเรียก AI
+
+เจ้าของระบุโมเดลที่ต้องการต่อมาเป็น `scb10x/typhoon2.1-gemma3-4b` ตรวจหน้าโมเดลและ
+`https://ollama.com/api/tags` แล้วไม่พบรุ่นนี้ในรายการ Cloud จึงต้องเลือกเส้นทางใหม่:
+รัน 4B บนเครื่อง/Server แยก หรือเปลี่ยนเป็นรุ่นที่ hosted API รองรับตามเจ้าของตัดสินใจ
+รายการ Typhoon API ทางการมี 12B/30B แต่ยังไม่ยืนยัน exact 4B; ไม่แทนรุ่นโดยอัตโนมัติ
+ยังไม่ติดตั้ง/ดาวน์โหลดโมเดลหรือเปลี่ยน config/API จนกว่าจะสรุปเส้นทาง
+
+ตรวจข้อจำกัด hosted API เพิ่มเติม: Free text API ระบุ 5 requests/s และ 200 requests/min
+สำหรับ 12B/30B และตอบ 429 เมื่อเกิน; เอกสารที่ตรวจไม่ระบุยอดรายวัน/รายเดือน จึงไม่ถือว่า unlimited
+`https://opentyphoon.ai/tac` §2 มีเงื่อนไขอนุญาตเป็นหนังสือก่อนให้บุคคลที่สามใช้บริการผ่านบัญชี
+จึงต้องยืนยันเงื่อนไข public chatbot กับผู้ให้บริการก่อนเปิดให้ลูกค้าเว็บใช้ ส่วน API Pro ผ่าน Together
+เดิมยุติ 31 ธ.ค. 2025 ตามประกาศอัปเดตในเว็บไซต์ Typhoon แม้ docs บางหน้ายังแนะนำอยู่
+
+- [x] ตรวจโครงสร้าง React/PHP เดิมและเอกสาร Ollama ทางการ: เสนอ browser → PHP endpoint → Ollama Cloud โดยเก็บ key/model ใน private config นอก web root
+- [x] render ตัวอย่างปุ่มและหน้าต่างแชตที่ 1440×900 และ 375×812px; เปิด/ปิด/Escape/คืน focus และขอบหน้าต่างผ่าน ไม่มี page errors; ปุ่มส่ง disabled และระบุว่าเป็นตัวอย่าง
+- [x] ตรวจรุ่น Typhoon ที่เจ้าของระบุเทียบกับ Ollama Cloud และ `https://docs.opentyphoon.ai/en/models/`; แจ้งข้อแตกต่างระหว่างโมเดลดาวน์โหลดกับ hosted inference ก่อนเชื่อมจริง
+- ยกเลิกงานถัดไป: การเพิ่ม widget/public chat endpoint และการเชื่อม Ollama/Typhoon; ไม่ดำเนินการต่อโดยอัตโนมัติ
+
 ### ออกแบบ Database Service Ticket เพื่อพิจารณา (2026-11-13, D71)
 
 เจ้าของระบุให้ออกแบบก่อนและยังไม่สร้าง จัดทำ `database/service-ticket-design.md`

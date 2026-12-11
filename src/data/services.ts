@@ -14,6 +14,16 @@ export const services: Service[] = [
       en: 'Public Address & General Alarm',
       th: 'ระบบประกาศเสียงและ\nสัญญาณเตือนภัย',
     },
+    seo: {
+      title: {
+        en: 'Industrial PA/GA System Installation in Thailand',
+        th: 'ติดตั้งระบบ PA/GA สำหรับโรงงานในไทย',
+      },
+      description: {
+        en: 'ESI designs and installs public address and general alarm (PA/GA) systems in Thailand, including plant paging, emergency alarms and intercom.',
+        th: 'ESI ออกแบบและติดตั้งระบบ PA/GA สำหรับโรงงานในไทย ครอบคลุมระบบเสียงประกาศ สัญญาณเตือนภัยฉุกเฉิน และอินเตอร์คอมสื่อสารสองทาง',
+      },
+    },
     tagline: {
       en: 'Plant announcements, emergency alarms and two-way intercom.',
       th: 'ประกาศเสียง แจ้งเตือนเหตุฉุกเฉิน และสื่อสารสองทางภายในโรงงาน',
@@ -55,6 +65,16 @@ export const services: Service[] = [
   {
     slug: 'industrial-network',
     name: { en: 'Industrial LAN/WAN Networks', th: 'ระบบเครือข่ายอุตสาหกรรม LAN/WAN' },
+    seo: {
+      title: {
+        en: 'Industrial Network Integration in Thailand',
+        th: 'วางระบบเครือข่าย LAN/WAN สำหรับโรงงานในไทย',
+      },
+      description: {
+        en: 'ESI designs and integrates industrial LAN/WAN networks in Thailand, including Ethernet switches, plant IP communications and data infrastructure.',
+        th: 'ESI วางระบบเครือข่ายโรงงานในไทย ครอบคลุม LAN/WAN สวิตช์ Ethernet อุตสาหกรรม และโครงข่ายรับส่งข้อมูลกับระบบสื่อสาร IP',
+      },
+    },
     tagline: {
       en: 'Network infrastructure for data and IP-based plant communication.',
       th: 'โครงสร้างพื้นฐานเครือข่ายสำหรับข้อมูลและระบบสื่อสาร IP ในโรงงาน',
@@ -105,6 +125,16 @@ export const services: Service[] = [
   {
     slug: 'communication',
     name: { en: 'PABX & Telephone Systems', th: 'ระบบตู้สาขาโทรศัพท์ PABX และโทรศัพท์ IP' },
+    seo: {
+      title: {
+        en: 'Industrial PABX Installation in Thailand',
+        th: 'ติดตั้งตู้สาขาโทรศัพท์ PABX สำหรับโรงงานในไทย',
+      },
+      description: {
+        en: 'ESI installs analogue, IP and hybrid PABX telephone systems for factories in Thailand, with handsets and cabling selected for each site.',
+        th: 'ESI ติดตั้งตู้สาขาโทรศัพท์ PABX แบบ Analogue, IP และ Hybrid สำหรับโรงงานในไทย พร้อมเลือกเครื่องโทรศัพท์และสายสัญญาณให้เหมาะกับพื้นที่',
+      },
+    },
     tagline: {
       en: 'Analogue, digital and IP telephone systems for offices and plants.',
       th: 'ระบบโทรศัพท์ Analogue, Digital และ IP สำหรับสำนักงานและโรงงาน',
@@ -147,6 +177,16 @@ export const services: Service[] = [
   {
     slug: 'cctv-security',
     name: { en: 'CCTV & Surveillance', th: 'ระบบกล้องวงจรปิดและเฝ้าระวัง' },
+    seo: {
+      title: {
+        en: 'Industrial CCTV Installation in Thailand',
+        th: 'ติดตั้งกล้องวงจรปิดสำหรับโรงงานในไทย',
+      },
+      description: {
+        en: 'ESI installs industrial IP and hybrid CCTV in Thailand, including explosion-proof cameras for hazardous areas and video surveillance for plants.',
+        th: 'ESI ติดตั้งกล้องวงจรปิดสำหรับโรงงานในไทย ทั้งระบบ IP และ Hybrid รวมถึงกล้องชนิดป้องกันการระเบิดสำหรับพื้นที่อันตราย',
+      },
+    },
     tagline: {
       en: 'Surveillance for plant operations, process areas and perimeter security.',
       th: 'เฝ้าระวังการปฏิบัติงาน กระบวนการผลิต และแนวเขตโรงงาน',
@@ -224,6 +264,16 @@ export const services: Service[] = [
   {
     slug: 'access-control',
     name: { en: 'Access Control Systems', th: 'ระบบควบคุมการเข้าออก' },
+    seo: {
+      title: {
+        en: 'Industrial Access Control Installation in Thailand',
+        th: 'ติดตั้งระบบควบคุมการเข้าออกโรงงานในไทย',
+      },
+      description: {
+        en: 'ESI installs factory access control in Thailand, including card readers, attendance tracking and integration with fire protection systems.',
+        th: 'ESI ติดตั้งระบบควบคุมการเข้าออกโรงงานในไทย พร้อมเครื่องอ่านบัตร ระบบบันทึกเวลา และการเชื่อมต่อกับระบบป้องกันอัคคีภัย',
+      },
+    },
     tagline: {
       en: 'Access permissions, time attendance and fire-system integration.',
       th: 'จัดการสิทธิ์เข้าออก บันทึกเวลาทำงาน และเชื่อมต่อระบบป้องกันอัคคีภัย',
@@ -273,6 +323,16 @@ export const services: Service[] = [
   },
   {
     slug: 'radio',
+    seo: {
+      title: {
+        en: 'Industrial Radio Communication Systems in Thailand',
+        th: 'ระบบวิทยุสื่อสารสำหรับโรงงานในไทย',
+      },
+      description: {
+        en: 'ESI integrates industrial two-way radio systems in Thailand, including analogue, digital and trunked radio, base stations and repeaters.',
+        th: 'ESI วางระบบวิทยุสื่อสารสองทางสำหรับโรงงานในไทย ทั้ง Analogue, Digital และ Trunked Radio พร้อมสถานีฐานและอุปกรณ์ทวนสัญญาณ',
+      },
+    },
     name: { en: 'Radio Communication Systems', th: 'ระบบวิทยุสื่อสาร' },
     tagline: {
       en: 'Two-way wireless voice communication for operations and emergencies.',
@@ -316,6 +376,16 @@ export const services: Service[] = [
   {
     slug: 'video-wall',
     name: { en: 'Video Wall', th: 'ระบบจอภาพ Video Wall' },
+    seo: {
+      title: {
+        en: 'Control Room Video Wall Installation in Thailand',
+        th: 'ติดตั้ง Video Wall สำหรับห้องควบคุมในไทย',
+      },
+      description: {
+        en: 'ESI integrates video walls for control rooms in Thailand, combining LED, LCD or rear projection displays with controllers and signal connections.',
+        th: 'ESI ติดตั้ง Video Wall สำหรับห้องควบคุมในไทย รองรับจอ LED, LCD และ Rear Projection พร้อมชุดควบคุมและการเชื่อมต่อสัญญาณ',
+      },
+    },
     tagline: {
       en: 'Multiple display panels combined into one large viewing surface.',
       th: 'รวมจอภาพหลายจอเป็นพื้นที่แสดงผลขนาดใหญ่',

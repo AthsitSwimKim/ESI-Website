@@ -45,6 +45,15 @@ configuration = configuration.replace(
 )
 configuration = configuration.replace("'REPLACE_WITH_64_RANDOM_HEX_CHARACTERS'", phpQuote(key))
 await writeFile(path.join(directory, 'config.php'), configuration, { mode: 0o600 })
+try {
+  await writeFile(
+    path.join(directory, 'ticket-mail.php'),
+    await readFile(path.join(root, 'server/php/production/ticket-mail.example.php')),
+    { mode: 0o600, flag: 'wx' },
+  )
+} catch (error) {
+  if (error.code !== 'EEXIST') throw error
+}
 console.log(
   'Private production config prepared separately (not in ZIP): .esi-admin/production/config.php',
 )

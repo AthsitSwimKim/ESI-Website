@@ -1,4 +1,4 @@
-/** DRAFT form fields for owner review; D64 is a UI preview, with no ticket submission. */
+/** Shared public Service Ticket fields and client-side attachment limits. */
 export const ticketContactFields = [
   {
     name: 'name',

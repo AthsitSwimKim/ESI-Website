@@ -10,14 +10,16 @@ import type { useTicketImages } from '@/lib/useTicketImages'
 export function TicketImageAttachments({
   attachments,
   readOnly = false,
+  helpText,
 }: {
   attachments: ReturnType<typeof useTicketImages>
   readOnly?: boolean
+  helpText?: string
 }) {
   const { t } = useT()
   const input = useRef<HTMLInputElement>(null)
   const { images, error, reading, add, remove } = attachments
-  const help = t('serviceTicket.imageHelp')
+  const help = (helpText || t('serviceTicket.imageHelp'))
     .replace('{count}', String(ticketImageLimits.count))
     .replace('{size}', String(ticketImageLimits.bytes / 1024 / 1024))
 

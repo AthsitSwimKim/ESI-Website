@@ -169,6 +169,24 @@ private outbox and retry without duplicating events. Logs begin when this featur
 the app does not invent historical records or expose an edit/delete-log endpoint.
 See [`database/audit-log.md`](database/audit-log.md) for scope, privacy and recovery behavior.
 
+## Service Ticket backend (D74)
+
+`/service-ticket` submits real requests after review. Admins use
+`/admin-portal-update/service-tickets`; customers use a one-ticket access link and explicitly
+confirm it before viewing or replying. Images stay outside the web root and every image
+request checks authorization. Public replies and internal notes remain separate.
+
+The seven Ticket tables are installed in Chaiyo's `esithcom_website`. Local development and
+QA install the same schema only in isolated local SQL. Run `npm run test:tickets` for the
+schema/domain/HTTP checks, `npm run test:tickets:ui` for the Product browser flow, and normal quality gates.
+See [backend operations](database/service-ticket-backend.md) and
+[migration verification](database/service-ticket-installation.md).
+
+New-ticket email alerts for the ESI team are opt-in. Configure the private `ticket-mail.php`
+and the worker using the [Chaiyo setup guide](database/chaiyo-production.md). Admins issue
+one-use customer links from the ticket. Preserve SQL and private ticket image files together.
+The deployment ZIP excludes live data and credentials.
+
 ## Website visitor count
 
 For Chaiyo Hosting, run `npm run build:chaiyo` and use **`ESI-Chaiyo-Hosting.zip`**, which includes
@@ -193,7 +211,7 @@ lookup to work. The standard `npm run build` is the static build and shows `0000
 
 Current state of the production build (Lighthouse mobile): **Performance 89–92 · Accessibility
 100 · Best Practices 100 · SEO 100**, above the project targets of 85/90/90/90.
-`npm run audit` reports zero accessibility violations across all 23 audited routes.
+`npm run audit` reports zero accessibility violations across all 30 audited routes.
 
 ## For AI coding agents
 

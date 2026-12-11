@@ -66,6 +66,7 @@ export interface Service {
   name: Localized
   /** Optional line breaks for compact cards and menus; full names stay unchanged elsewhere. */
   compactName?: Localized
+  seo: { title: Localized; description: Localized }
   tagline: Localized
   description: Localized
   icon: IconName

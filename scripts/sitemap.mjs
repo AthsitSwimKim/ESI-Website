@@ -29,13 +29,14 @@ if (!siteUrl) throw new Error('siteUrl not found in src/data/company.ts')
 
 const today = new Date().toISOString().slice(0, 10)
 const pages = [
-  { loc: '/', priority: '1.0', changefreq: 'monthly' },
+  { loc: '/', priority: '1.0', changefreq: 'monthly', hasThaiAlternate: true },
   { loc: '/about', priority: '0.8', changefreq: 'yearly' },
-  { loc: '/solutions', priority: '0.9', changefreq: 'monthly' },
+  { loc: '/solutions', priority: '0.9', changefreq: 'monthly', hasThaiAlternate: true },
   ...slugsIn('src/data/services.ts').map((slug) => ({
     loc: `/solutions/${slug}`,
     priority: '0.8',
     changefreq: 'yearly',
+    hasThaiAlternate: true,
   })),
   { loc: '/industries', priority: '0.7', changefreq: 'yearly' },
   { loc: '/projects', priority: '0.9', changefreq: 'monthly' },
@@ -45,7 +46,9 @@ const pages = [
     changefreq: 'yearly',
   })),
   { loc: '/contact', priority: '0.8', changefreq: 'yearly' },
-]
+].flatMap((page) =>
+  page.hasThaiAlternate ? [page, { ...page, loc: `${page.loc}?lang=th` }] : [page],
+)
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

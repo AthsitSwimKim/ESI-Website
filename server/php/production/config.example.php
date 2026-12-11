@@ -17,4 +17,9 @@ return [
     'cookie_secure' => true,
     'session_ttl' => 28800,
     'idle_timeout' => 1800,
+    // Ticket files and team mail settings remain private.
+    'ticket_link_ttl' => 86400,
+    'ticket_session_ttl' => 604800,
+    'ticket_idle_timeout' => 86400,
+    'ticket_team_email' => '',
 ];

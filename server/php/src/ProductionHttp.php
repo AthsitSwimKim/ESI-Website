@@ -7,6 +7,7 @@ use Throwable;
 
 require_once __DIR__ . '/Http.php';
 require_once __DIR__ . '/ProjectRepository.php';
+require_once __DIR__ . '/TicketHttp.php';
 
 /** Public Hosting entry point. Development bridge endpoints are never exposed here. */
 function handleProductionHttp(): never
@@ -20,6 +21,7 @@ function handleProductionHttp(): never
     header('Referrer-Policy: no-referrer');
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    if (is_string($path) && isTicketRequest($path)) handleTicketHttp();
     $authRoutes = ['/api/admin/auth/session', '/api/admin/auth/login', '/api/admin/auth/logout'];
     $operations = ['save', 'publish', 'remove', 'unpublish', 'migrate'];
     $operation = is_string($path) && str_starts_with($path, '/api/admin/projects/') ? substr($path, strlen('/api/admin/projects/')) : '';

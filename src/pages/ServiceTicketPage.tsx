@@ -1,5 +1,6 @@
-import { ArrowLeft, ClipboardCheck, Headset, Info, Mail, Phone } from 'lucide-react'
+import { ArrowLeft, CheckCircle2, ClipboardCheck, Headset, Info, Mail, Phone } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useBlocker } from 'react-router-dom'
 
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -20,12 +21,41 @@ import {
 } from '@/data/serviceTicket'
 import { useT } from '@/i18n'
 import { useTicketImages } from '@/lib/useTicketImages'
+import { TicketApiError, ticketApi, ticketCommandKeys, type TicketReceipt } from '@/lib/ticketApi'
 
-/** D64: form and review screens only. No persistence, ticket API or email is connected. */
+function IntakeDraftGuard({ dirty, sending }: { dirty: boolean; sending: boolean }) {
+  const { t } = useT()
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      (dirty || sending) && currentLocation.pathname !== nextLocation.pathname,
+  )
+  useEffect(() => {
+    if (blocker.state !== 'blocked') return
+    if (!sending && window.confirm(t('customerTicket.discard'))) blocker.proceed()
+    else blocker.reset()
+  }, [blocker, sending, t])
+  useEffect(() => {
+    if (!dirty && !sending) return
+    const prevent = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', prevent)
+    return () => window.removeEventListener('beforeunload', prevent)
+  }, [dirty, sending])
+  return null
+}
+
+/** Public intake, server validation and an idempotent confirmation after review. */
 export function ServiceTicketPage() {
   const { t, l } = useT()
   const [draft, setDraft] = useState<TicketDraft>({ ...emptyTicketDraft })
   const [reviewing, setReviewing] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [receipt, setReceipt] = useState<TicketReceipt>()
+  const [submitError, setSubmitError] = useState<'error' | 'rate' | 'invalid' | null>(null)
+  const inFlight = useRef(false)
+  const commandKeys = useRef(ticketCommandKeys())
   const attachments = useTicketImages()
   const formRef = useRef<HTMLFormElement>(null)
   const reviewRef = useRef<HTMLDivElement>(null)
@@ -37,6 +67,7 @@ export function ServiceTicketPage() {
   }, [reviewing])
 
   function update(name: keyof TicketDraft, value: string) {
+    setSubmitError(null)
     setDraft((current) => ({ ...current, [name]: value }))
   }
 
@@ -46,8 +77,39 @@ export function ServiceTicketPage() {
   }
 
   function edit() {
+    if (inFlight.current) return
     setReviewing(false)
     requestAnimationFrame(() => formRef.current?.querySelector('input')?.focus())
+  }
+
+  async function submit() {
+    if (inFlight.current || attachments.reading) return
+    inFlight.current = true
+    setSending(true)
+    setSubmitError(null)
+    try {
+      const files = attachments.images.map((image) => image.file)
+      const key = commandKeys.current(draft, files)
+      const session = await ticketApi.session()
+      const result = await ticketApi.intake(draft, files, key, session.csrfToken)
+      setReceipt(result)
+      setDraft({ ...emptyTicketDraft })
+      attachments.clear()
+      setReviewing(false)
+      commandKeys.current = ticketCommandKeys()
+      requestAnimationFrame(() => document.getElementById('ticket-receipt-title')?.focus())
+    } catch (error) {
+      setSubmitError(
+        error instanceof TicketApiError && error.status === 429
+          ? 'rate'
+          : error instanceof TicketApiError && [400, 413, 415, 422].includes(error.status)
+            ? 'invalid'
+            : 'error',
+      )
+    } finally {
+      inFlight.current = false
+      setSending(false)
+    }
   }
 
   const selectedService = services.find((service) => service.slug === draft.system)
@@ -65,6 +127,15 @@ export function ServiceTicketPage() {
 
   return (
     <>
+      <IntakeDraftGuard
+        dirty={
+          !receipt &&
+          (Object.values(draft).some((value) => !!value.trim()) ||
+            !!attachments.images.length ||
+            attachments.reading)
+        }
+        sending={sending}
+      />
       <Seo
         title={pageTitle(t('serviceTicket.title'))}
         description={t('serviceTicket.lead')}
@@ -86,14 +157,49 @@ export function ServiceTicketPage() {
           <Reveal immediate delay={0.3}>
             <div
               role="note"
-              className="mb-8 flex items-start gap-3 rounded-[4px] border border-esi-border bg-white p-4 text-sm text-esi-muted"
+              className="mb-8 flex flex-wrap items-start gap-3 rounded-[4px] border border-esi-border bg-white p-4 text-sm text-esi-muted"
             >
               <Info aria-hidden size={20} className="mt-0.5 shrink-0 text-esi-blue" />
-              <p>{t('serviceTicket.previewNotice')}</p>
+              <p className="min-w-0 flex-1">{t('serviceTicket.intakeNotice')}</p>
             </div>
             <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
               <div className="min-w-0 rounded-[4px] border border-esi-border bg-white p-5 md:p-8">
-                <form ref={formRef} onSubmit={review} hidden={reviewing}>
+                {receipt && (
+                  <div role="status">
+                    <CheckCircle2 aria-hidden size={40} className="mb-5 text-esi-blue" />
+                    <h2
+                      id="ticket-receipt-title"
+                      tabIndex={-1}
+                      className="display-title text-2xl text-esi-blue outline-offset-4"
+                    >
+                      {t('serviceTicket.created')}
+                    </h2>
+                    <p className="mt-5 text-sm text-esi-muted">{t('adminTickets.ticketNumber')}</p>
+                    <p className="mt-1 text-2xl font-semibold [overflow-wrap:anywhere] text-esi-navy">
+                      {receipt.reference}
+                    </p>
+                    <p className="mt-5 text-sm leading-relaxed text-esi-muted">
+                      {t('serviceTicket.createdHelp')}
+                    </p>
+                    <p className="mt-3 rounded-sm border border-esi-border bg-esi-light p-4 text-sm text-esi-muted">
+                      {t('serviceTicket.emailDisabled')}
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setReceipt(undefined)
+                        requestAnimationFrame(() =>
+                          formRef.current?.querySelector('input')?.focus(),
+                        )
+                      }}
+                      className="mt-6 cursor-pointer"
+                    >
+                      {t('serviceTicket.newRequest')}
+                    </Button>
+                  </div>
+                )}
+                <form ref={formRef} onSubmit={review} hidden={reviewing || !!receipt}>
                   <SectionTitle title={t('serviceTicket.contactHeading')} spacing="compact" />
                   <p className="mb-6 text-sm text-esi-muted">{t('serviceTicket.requiredNote')}</p>
                   <div className="grid gap-5 sm:grid-cols-2">
@@ -268,6 +374,7 @@ export function ServiceTicketPage() {
                     <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-between">
                       <Button
                         onClick={edit}
+                        disabled={sending}
                         variant="outline"
                         leadingIcon={<ArrowLeft size={16} />}
                         icon={null}
@@ -275,13 +382,26 @@ export function ServiceTicketPage() {
                       >
                         {t('serviceTicket.edit')}
                       </Button>
-                      <Button disabled className="cursor-not-allowed opacity-60">
-                        {t('serviceTicket.submit')}
+                      <Button
+                        type="button"
+                        onClick={() => void submit()}
+                        disabled={sending || attachments.reading}
+                        className="cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {t(sending ? 'serviceTicket.submitting' : 'serviceTicket.submit')}
                       </Button>
                     </div>
-                    <p className="mt-4 text-sm text-esi-muted">
-                      {t('serviceTicket.previewNotice')}
-                    </p>
+                    {submitError && (
+                      <p role="alert" className="mt-4 text-sm text-esi-blue">
+                        {t(
+                          submitError === 'rate'
+                            ? 'serviceTicket.rateLimited'
+                            : submitError === 'invalid'
+                              ? 'serviceTicket.invalidSubmission'
+                              : 'serviceTicket.submitError',
+                        )}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>

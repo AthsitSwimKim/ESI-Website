@@ -7,7 +7,7 @@ import { PageHero } from '@/components/ui/PageHero'
 import { Reveal, RevealItem } from '@/components/ui/Reveal'
 import { Seo } from '@/components/ui/Seo'
 import { pageHeroes } from '@/data/pages'
-import { pageTitle } from '@/data/seo'
+import { pageTitle, seo } from '@/data/seo'
 import { services, solutionsIntro } from '@/data/services'
 import { useT } from '@/i18n'
 
@@ -18,7 +18,12 @@ export function SolutionsPage() {
 
   return (
     <>
-      <Seo title={pageTitle(l(hero.title))} description={l(hero.lead!)} path="/solutions" />
+      <Seo
+        title={pageTitle(l(seo.solutions.title))}
+        description={l(seo.solutions.description)}
+        path="/solutions"
+        localized={{}}
+      />
       <PageHero
         title={l(hero.title)}
         lead={l(hero.lead!)}

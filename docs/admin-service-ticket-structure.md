@@ -1,5 +1,14 @@
 # Admin Service Ticket Product UI — D67 (2026-11-12)
 
+**D75 update:** the owner removed the View example ticket action from the Admin list.
+The public intake action remains; the direct Dev-only example route is retained for QA.
+
+**D74 update (2026-11-16):** the owner has approved and implemented the real Ticket backend
+and hosted schema. Admin list/detail, public chat, separate internal notes, management,
+manual customer access links and revocation now use authenticated PHP APIs. See
+[current backend operations](../database/service-ticket-backend.md). The D67 notes below
+are historical; the earlier restriction on building the Ticket database has been superseded.
+
 The owner requested Product UI to avoid repeatedly revising a scaffold. D67 replaces the
 D66 list/detail scaffold; the earlier instruction **not to build the Ticket database**
 still applies. This delivers frontend screens and a data-provider contract in Dev.

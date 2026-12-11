@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { getPath, localize, storage } from '@/lib/utils'
 import type { Lang } from '@/types'
@@ -15,15 +15,20 @@ function readInitialLang(): Lang {
   return stored === 'th' || stored === 'en' ? stored : 'en'
 }
 
-export function LangProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(readInitialLang)
+export function LangProvider({
+  children,
+  urlLanguage,
+}: {
+  children: ReactNode
+  urlLanguage?: Lang
+}) {
+  const [preferredLang, setLang] = useState<Lang>(() => urlLanguage ?? readInitialLang())
+  const lang = urlLanguage ?? preferredLang
 
   useEffect(() => {
     document.documentElement.lang = lang
     storage.set(STORAGE_KEY, lang)
   }, [lang])
-
-  const setLang = useCallback((next: Lang) => setLangState(next), [])
 
   const value = useMemo<LangContextValue>(
     () => ({

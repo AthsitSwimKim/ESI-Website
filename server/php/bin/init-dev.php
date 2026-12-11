@@ -4,6 +4,7 @@ declare(strict_types=1);
 // CLI-only local bootstrap. It cannot read or modify the Hosting database.
 require_once __DIR__ . '/../src/Config.php';
 require_once __DIR__ . '/../src/Store.php';
+require_once __DIR__ . '/../src/TicketSchema.php';
 
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
@@ -28,9 +29,21 @@ try {
         foreach (explode(';', $schema) as $statement) {
             if (trim($statement) !== '') $pdo->exec($statement);
         }
-    } elseif (count($tables) !== 10 || !in_array('admin_users', $tables, true)) {
-        throw new RuntimeException('Existing development schema is incomplete; not overwritten');
+    } else {
+        $baseTables = ['admin_users', 'admin_sessions', 'projects', 'project_versions', 'project_translations', 'project_categories', 'project_items', 'media_files', 'project_media', 'admin_events'];
+        $ticketTables = ['service_tickets', 'ticket_messages', 'ticket_attachments', 'ticket_events', 'ticket_access_tokens', 'ticket_customer_sessions', 'ticket_notification_outbox'];
+        $expected = count($tables) === 17 ? [...$baseTables, ...$ticketTables] : $baseTables;
+        sort($tables); sort($expected);
+        if ($tables !== $expected) throw new RuntimeException('Existing development schema is incomplete; not overwritten');
     }
+    // Only this isolated loopback bootstrap installs automatically. Hosting uses the explicit CLI migration.
+    $ticketSql = file_get_contents(__DIR__ . '/../../../database/005_service_ticket_schema.sql');
+    if ($ticketSql === false) throw new RuntimeException('Ticket schema missing');
+    $ticketSchema = new \Esi\Admin\TicketSchema($pdo, $ticketSql);
+    $inventory = $ticketSchema->inventory();
+    if ($inventory['state'] === 'partial') throw new RuntimeException('Incomplete Ticket schema; explicit recovery required');
+    $ticketSchema->createMissing($inventory['missing'], static function (string $table): void {});
+    if ($ticketSchema->inventory()['state'] !== 'installed') throw new RuntimeException('Ticket schema verification failed');
     $existing = $pdo->prepare('SELECT username,password_hash,role,is_active FROM admin_users WHERE username=:username');
     $existing->execute(['username' => $username]);
     $user = $existing->fetch();

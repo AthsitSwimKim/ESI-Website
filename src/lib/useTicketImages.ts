@@ -25,6 +25,7 @@ export function useTicketImages() {
   const urls = useRef(new Set<string>())
   const mounted = useRef(true)
   const busy = useRef(false)
+  const sequence = useRef(0)
 
   useEffect(() => {
     const ownedUrls = urls.current
@@ -74,7 +75,8 @@ export function useTicketImages() {
           },
         )
         if (!mounted.current) return
-        batch.push({ id: crypto.randomUUID(), file, url, ...dimensions })
+        // Local preview IDs are not credentials. This also works on HTTP LAN previews.
+        batch.push({ id: `ticket-image-${++sequence.current}`, file, url, ...dimensions })
       }
       current.current = [...current.current, ...batch]
       setImages(current.current)
@@ -101,5 +103,14 @@ export function useTicketImages() {
     setError(null)
   }
 
-  return { images, error, reading, add, remove }
+  function clear() {
+    if (busy.current) return
+    for (const url of urls.current) URL.revokeObjectURL(url)
+    urls.current.clear()
+    current.current = []
+    setImages([])
+    setError(null)
+  }
+
+  return { images, error, reading, add, remove, clear }
 }

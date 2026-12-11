@@ -193,5 +193,17 @@ function loadConfig(?string $filename = null): array
         throw new RuntimeException('Invalid session configuration');
     }
     $config['private_directory'] = outsidePublicDirectory($config['private_directory']);
+    $config['ticket_storage_directory'] = outsidePublicDirectory($config['ticket_storage_directory'] ?? $config['private_directory'] . '/tickets');
+    foreach (['ticket_link_ttl' => 86400, 'ticket_session_ttl' => 604800, 'ticket_idle_timeout' => 86400] as $field => $default) {
+        $config[$field] ??= $default;
+        if (!is_int($config[$field]) || $config[$field] < 300 || $config[$field] > $default) {
+            throw new RuntimeException('Invalid ticket access lifetime');
+        }
+    }
+    if ($config['ticket_idle_timeout'] > $config['ticket_session_ttl']) throw new RuntimeException('Invalid ticket idle lifetime');
+    $config['ticket_team_email'] ??= '';
+    if (!is_string($config['ticket_team_email']) || ($config['ticket_team_email'] !== '' && !filter_var($config['ticket_team_email'], FILTER_VALIDATE_EMAIL))) {
+        throw new RuntimeException('Invalid ticket team email');
+    }
     return $config;
 }

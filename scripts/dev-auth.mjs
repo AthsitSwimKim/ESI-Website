@@ -162,6 +162,7 @@ function configuration(paths, secrets, { origins, privateDirectory, rootUser = f
     cookie_name: 'esi_admin_dev_session',
     cookie_secure: false,
     private_directory: privateDirectory,
+    ticket_storage_directory: path.join(paths.privateRoot, 'private', 'tickets'),
     session_ttl: 28800,
     idle_timeout: 1800,
   }
@@ -232,6 +233,13 @@ export async function prepareDevAuth({
       '[PHP]',
       `extension_dir = "${phpExtensionDir}"`,
       'extension=pdo_mysql',
+      'extension=gd',
+      'extension=fileinfo',
+      'post_max_size=28M',
+      'upload_max_filesize=5M',
+      // Accept one extra at PHP parsing so the API can reject >5 instead of truncating.
+      'max_file_uploads=6',
+      'memory_limit=256M',
       'date.timezone=UTC',
       'expose_php=Off',
       'display_errors=Off',

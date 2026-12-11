@@ -16,9 +16,18 @@ const privateRoot = path.join(staging, '.esi-admin-production')
 await mkdir(privateRoot, { recursive: true })
 await cp(path.join(root, 'dist'), web, { recursive: true })
 await cp(path.join(root, 'server/php/src'), path.join(privateRoot, 'src'), { recursive: true })
+await mkdir(path.join(privateRoot, 'bin'), { recursive: true })
+await cp(
+  path.join(root, 'server/php/bin/send-ticket-notifications.php'),
+  path.join(privateRoot, 'bin/send-ticket-notifications.php'),
+)
 await cp(
   path.join(root, 'server/php/production/config.example.php'),
   path.join(privateRoot, 'config.example.php'),
+)
+await cp(
+  path.join(root, 'server/php/production/ticket-mail.example.php'),
+  path.join(privateRoot, 'ticket-mail.example.php'),
 )
 await mkdir(path.join(web, 'api'), { recursive: true })
 await cp(path.join(root, 'server/php/production/index.php'), path.join(web, 'api/index.php'))
@@ -93,7 +102,7 @@ await writeFile(
 )
 await writeFile(
   path.join(web, '.user.ini'),
-  'display_errors=Off\nexpose_php=Off\npost_max_size=20M\nmemory_limit=128M\n',
+  'display_errors=Off\nexpose_php=Off\npost_max_size=28M\nupload_max_filesize=5M\nmax_file_uploads=6\nmemory_limit=256M\n',
 )
 await cp(path.join(root, 'database/chaiyo-production.md'), path.join(staging, 'READ-ME-FIRST.md'))
 const zip = path.join(root, 'ESI-Chaiyo-Hosting.zip')
